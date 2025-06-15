@@ -1,19 +1,30 @@
-// File: src/components/Navbar.jsx
+// src/components/Navbar.jsx
 import React from "react";
-import "./Navbar.css";
+import { Link } from "react-router-dom";
+import "./components.css";
 
 export default function Navbar() {
   return (
-    <nav className="navbar">
-      <div className="logo">allinevent</div>
-      <ul className="menu">
-        <li>Home</li>
-        <li>Events</li>
-        <li>Services</li>
-        <li>About Us</li>
-        <li>FAQ</li>
-      </ul>
-      <button className="contact-btn">Contact</button>
-    </nav>
+     <header className="header">
+      <nav className="navbar-boxed">
+        <div className="nav-logo">
+          <Link to="/" style={{ textDecoration: "none", color: "inherit" }}>
+            EVENT<span>FIND</span>
+          </Link>
+        </div>
+        <ul className="nav-menu">
+          <li>
+            <Link to="/" style={{ textDecoration: "none", color: "inherit" }}>
+              Home
+            </Link>
+          </li>
+          <li><a href="#events">Events</a></li>
+          <li><a href="#about">About</a></li>
+        </ul>
+        <Link to="/register">
+         <button className="nav-register">Register</button>
+        </Link>
+      </nav>
+    </header>
   );
 }

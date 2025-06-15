@@ -1,36 +1,23 @@
-// src/App.jsx
 import React from "react";
+import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import Navbar from "./components/Navbar";
-import HeroSection from "./components/HeroSection";
-import EventGrid from "./components/EventGrid";
+import Home from "./pages/Home";
+import Events from "./pages/Events";
+import Register from "./pages/AuthPage";
 import Footer from "./components/Footer";
-import "./App.css";
 
-export default function App() {
+function App() {
   return (
-    <div className="app">
+    <Router>
       <Navbar />
-      <HeroSection />
-
-      <section className="section">
-        <h2 className="section-title">EVENTS</h2>
-        <div className="filters">
-          <button>All</button>
-          <button>Private</button>
-          <button>Indoor</button>
-          <button>Outdoor</button>
-        </div>
-        <EventGrid type="events" />
-      </section>
-
-      <section className="section">
-        <h2 className="section-title">SERVICES</h2>
-        <EventGrid type="services" />
-      </section>
-
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/events" element={<Events />} />
+        <Route path="/register" element={<Register />} />
+      </Routes>
       <Footer />
-    </div>
+    </Router>
   );
 }
- 
+
 export default App;

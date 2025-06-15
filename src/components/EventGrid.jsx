@@ -1,6 +1,6 @@
 // File: src/components/EventGrid.jsx
 import React from "react";
-import "./EventGrid.css";
+import "./components.css"; 
 
 const sampleData = [
   {

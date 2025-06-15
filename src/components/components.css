@@ -1,0 +1,144 @@
+/*Navbar*/
+/* Navbar Boxed Layout */
+.header {
+  background-color: #fff;
+  font-family: 'Arial Black', sans-serif;
+}
+
+.navbar-boxed {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border: 1px solid #ccc;
+  padding: 0 2rem;
+  background-color: #fff;
+}
+
+.nav-logo {
+  font-size: 1.4rem;
+  font-weight: bold;
+  display: flex;
+  
+}
+
+.nav-logo span {
+  color: #f37021;
+}
+
+.nav-menu {
+  display: flex;
+  list-style: none;
+  gap: 3rem;
+  padding: 1rem 0;
+}
+
+.nav-menu a {
+  text-decoration: none;
+  color: #000;
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+.nav-register {
+  background-color: #f37021;
+  color: white;
+  border: none;
+  padding: 0.8rem 1.6rem;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.nav-register:hover {
+  background-color: #d95d0b;
+}
+
+/* Hero Section */
+.hero-section {
+  text-align: center;
+  padding: 4rem 1rem;
+}
+
+.hero-title {
+  font-size: 3rem;
+  font-weight: 900;
+  margin: 0;
+}
+
+.hero-subtitle {
+  font-size: 1.6rem;
+  font-weight: bold;
+  margin-top: 1rem;
+  border-top: 1px solid black;
+  border-bottom: 1px solid black;
+  display: inline-block;
+  padding: 0.5rem 1rem;
+}
+
+
+/*EventGrid*/
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1.5rem;
+}
+
+.card {
+  background-color: white;
+  border: 1px solid #eee;
+  border-radius: 12px;
+  padding: 1rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.card-image {
+  width: 100%;
+  border-radius: 8px;
+  margin-bottom: 0.75rem;
+}
+
+.card-title {
+  font-size: 1rem;
+  font-weight: bold;
+}
+
+.card-description {
+  font-size: 0.875rem;
+  margin: 0.5rem 0;
+}
+
+.card-meta {
+  font-size: 0.75rem;
+  color: gray;
+  margin-bottom: 0.5rem;
+}
+
+.read-more {
+  color: orange;
+  font-weight: 600;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+/*footer*/
+.footer {
+  text-align: center;
+  padding: 2rem 1rem;
+  border-top: 1px solid #eee;
+  background-color: #ffffff;
+}
+
+.footer-logo {
+  font-size: 1.5rem;
+  font-weight: 900;
+}
+
+.orange {
+  color: orange;
+}
+
+.footer-text {
+  font-size: 0.875rem;
+  color: gray;
+  margin-top: 0.5rem;
+}

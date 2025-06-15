@@ -1,14 +1,14 @@
 // File: src/components/Footer.jsx
 import React from "react";
-import "./Footer.css";
+import "./components.css"; 
 
 export default function Footer() {
   return (
     <footer className="footer">
       <div className="footer-logo">
-        allin<span className="orange">event</span>
+        event<span className="orange">find</span>
       </div>
-      <p className="footer-text">© 2025 Allin Event | Privacy | Terms & Services</p>
+      <p className="footer-text">© 2025 Event Find | Privacy | Terms & Services</p>
     </footer>
   );
 }
