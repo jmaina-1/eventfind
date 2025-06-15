@@ -13,3 +13,88 @@
   font-weight: 900;
   margin-bottom: 1.5rem;
 }
+body, html {
+  margin: 0;
+  padding: 0;
+  font-family: Arial, sans-serif;
+}
+
+.page-container {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+
+
+.form-container {
+  width: 90%;
+  max-width: 500px;
+  margin-top: 40px;
+}
+
+.form-title {
+  font-size: 40px;
+  font-weight: 800;
+  margin-bottom: 30px;
+}
+
+.input-label {
+  font-size: 10px;
+  font-weight: bold;
+  margin-bottom: 4px;
+  display: block;
+  color: #333;
+}
+
+.input-field {
+  width: 100%;
+  padding: 10px 0;
+  font-size: 14px;
+  border: none;
+  border-bottom: 1px solid #ccc;
+  margin-bottom: 20px;
+}
+
+.password-field {
+  position: relative;
+}
+
+.show-button {
+  position: absolute;
+  right: 0;
+  top: 0;
+  background: white;
+  border: 1px solid #999;
+  padding: 5px 10px;
+  font-size: 10px;
+  cursor: pointer;
+  border-radius: 15px;
+  margin-top: 6px;
+}
+
+.checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 15px 0;
+  font-size: 12px;
+}
+
+.submit-button {
+  background-color: black;
+  color: white;
+  border: none;
+  padding: 12px 30px;
+  font-size: 13px;
+  border-radius: 7px;
+  cursor: pointer;
+  margin-top: 10px;
+}
+
+.asterisk {
+  font-size: 50px;
+  margin-top: 80px;
+  transform: rotate(45deg);
+}

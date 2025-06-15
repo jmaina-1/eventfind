@@ -21,8 +21,8 @@ export default function Navbar() {
           <li><a href="#events">Events</a></li>
           <li><a href="#about">About</a></li>
         </ul>
-        <Link to="/register">
-         <button className="nav-register">Register</button>
+        <Link to="/login">
+         <button className="nav-register">Login</button>
         </Link>
       </nav>
     </header>
