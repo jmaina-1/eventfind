@@ -9,6 +9,8 @@ const AuthPage = () => {
   const [isRegistering, setIsRegistering] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState('');
+  const [fullName, setFullName] = useState('');
+  const [phone, setPhone] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
   const [registerPassword, setRegisterPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -24,43 +26,93 @@ const AuthPage = () => {
     setAuthMessage('');
     setPasswordError('');
   };
+const handleRegister = async (e) => {
+  e.preventDefault();
 
-  const handleRegister = async (e) => {
-    e.preventDefault();
+  setPasswordError('');
+  setAuthMessage('');
 
-    if (registerPassword !== confirmPassword) {
-      setPasswordError('Passwords do not match');
-      return;
-    }
+  if (registerPassword !== confirmPassword) {
+    setPasswordError('❌ Passwords do not match');
+    return;
+  }
+  localStorage.setItem('pendingFullName', fullName);
+  localStorage.setItem('pendingPhone', phone);
+  localStorage.setItem('pendingEmail', email);
+  // Step 1: Sign up with Supabase Auth (with email confirmation)
+  const { data, error } = await supabase.auth.signUp({
+    email,
+    password: registerPassword,
+  });
 
-    const { data, error } = await supabase.auth.signUp({
-      email,
-      password: registerPassword,
-    });
+  if (error) {
+    setAuthMessage(`❌ ${error.message}`);
+    return;
+  }
 
-    if (error) {
-      setAuthMessage(error.message);
-    } else {
-      setAuthMessage('✅ Registration successful! Please check your email to confirm your account.');
-      navigate('/');
-    }
-  };
+  // Step 2: Show success message — wait for email verification
+  setAuthMessage('✅ Registration successful! Please check your email to verify your account before logging in.');
+
+  // Optional: Clear form or disable input
+  setTimeout(() => {
+    window.location.reload();
+  }, 5000);
+};
+
+
 
   const handleLogin = async (e) => {
-    e.preventDefault();
+  e.preventDefault();
 
-    const { data, error } = await supabase.auth.signInWithPassword({
-      email,
-      password: loginPassword,
-    });
+  setAuthMessage('');
 
-    if (error) {
-      setAuthMessage(error.message);
-    } else {
-      setAuthMessage('✅ Login successful! Redirecting...');
-      navigate('/');
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email,
+    password: loginPassword,
+  });
+
+  if (error) {
+    setAuthMessage(`❌ ${error.message}`);
+    return;
+  }
+
+  const user = data.user;
+  if (user) {
+    // Check if profile already exists
+    const { data: existingProfile } = await supabase
+      .from('users')
+      .select('id')
+      .eq('id', user.id)
+      .single();
+
+    if (!existingProfile) {
+       const fullName = localStorage.getItem('pendingFullName');
+       const phone = localStorage.getItem('pendingPhone');
+     
+
+       const { error: insertError } = await supabase
+        .from('users')
+        .insert([
+          {
+            id: user.id,
+            full_name: fullName, // Get these from login form or saved state
+            email: user.email, // Use email from Supabase auth
+            phone,
+            role: 'user',
+          },
+        ]);
+
+      if (insertError) {
+        setAuthMessage(`⚠️ Logged in, but failed to save profile: ${insertError.message}`);
+        return;
+      }
     }
-  };
+
+    // Redirect to dashboard
+    navigate('/');
+  }
+};
+
 
   // Auto-redirect if already logged in
   useEffect(() => {
@@ -117,6 +169,13 @@ const AuthPage = () => {
             <form className="form register-form" onSubmit={handleRegister}>
               <h2>Create Account</h2>
               <input
+                type="text"
+               placeholder="Full Name"
+               value={fullName}
+               onChange={(e) => setFullName(e.target.value)}
+               required
+/>
+              <input
                 type="email"
                 placeholder="Email"
                 value={email}
@@ -146,6 +205,13 @@ const AuthPage = () => {
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 required
               />
+              <input
+                type="tel"
+               placeholder="Phone"
+               value={phone}
+               onChange={(e) => setPhone(e.target.value)}
+               />
+
               {passwordError && <p className="error-msg">{passwordError}</p>}
               {authMessage && <p className="error-msg">{authMessage}</p>}
               <label className="checkbox">
@@ -166,3 +232,5 @@ const AuthPage = () => {
 };
 
 export default AuthPage;
+
+

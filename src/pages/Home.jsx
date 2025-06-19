@@ -1,8 +1,6 @@
 import React from "react";
-import Navbar from "../components/Navbar";
 import HeroSection from "../components/HeroSection";
 import EventGrid from "../components/EventGrid";
-import Footer from "../components/Footer";
 import"./pages.css";
 
 export default function Home() {
