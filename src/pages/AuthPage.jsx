@@ -61,60 +61,59 @@ const handleRegister = async (e) => {
 
 
 
-  const handleLogin = async (e) => {
-  e.preventDefault();
+const handleLogin = async (e) => {
+    e.preventDefault();
+    setAuthMessage('');
 
-  setAuthMessage('');
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email,
+      password: loginPassword,
+    });
 
-  const { data, error } = await supabase.auth.signInWithPassword({
-    email,
-    password: loginPassword,
-  });
+    if (error) {
+      setAuthMessage(`❌ ${error.message}`);
+      return;
+    }
 
-  if (error) {
-    setAuthMessage(`❌ ${error.message}`);
-    return;
-  }
+    const user = data.user;
+    if (!user) return;
 
-  const user = data.user;
-  if (user) {
-    // Check if profile already exists
-    const { data: existingProfile } = await supabase
+    // Check if profile exists
+    const { data: existingProfile, error: checkError } = await supabase
       .from('users')
-      .select('id')
+      .select('*')
       .eq('id', user.id)
       .single();
 
-    if (!existingProfile) {
-       const fullName = localStorage.getItem('pendingFullName');
-       const phone = localStorage.getItem('pendingPhone');
-     
+    let role = 'user';
 
-       const { error: insertError } = await supabase
-        .from('users')
-        .insert([
-          {
-            id: user.id,
-            full_name: fullName, // Get these from login form or saved state
-            email: user.email, // Use email from Supabase auth
-            phone,
-            role: 'user',
-          },
-        ]);
+    if (!existingProfile) {
+      // Create profile
+      const fullName = localStorage.getItem('pendingFullName');
+      const phone = localStorage.getItem('pendingPhone');
+
+      const { error: insertError } = await supabase.from('users').insert([
+        {
+          id: user.id,
+          full_name: fullName,
+          email: user.email,
+          phone,
+          role: 'user',
+        },
+      ]);
 
       if (insertError) {
         setAuthMessage(`⚠️ Logged in, but failed to save profile: ${insertError.message}`);
         return;
       }
+    } else {
+      // Use the existing role
+      role = existingProfile.role || 'user';
     }
 
-    // Redirect to dashboard
-    navigate('/');
-  }
-};
+    navigate(role === 'admin' ? '/admindash' : '/');
+  };
 
-
-  // Auto-redirect if already logged in
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (session) {

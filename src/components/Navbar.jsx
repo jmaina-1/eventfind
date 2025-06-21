@@ -42,6 +42,27 @@ export default function Navbar() {
     navigate('/');
   };
 
+  // Get the first letter of the user's full name from the users table
+  const [userFullName, setUserFullName] = useState('');
+
+  useEffect(() => {
+    const fetchFullName = async () => {
+      if (user) {
+        const { data, error } = await supabase
+          .from('users')
+          .select('full_name')
+          .eq('id', user.id)
+          .single();
+        if (data && data.full_name) {
+          setUserFullName(data.full_name);
+        }
+      } else {
+        setUserFullName('');
+      }
+    };
+    fetchFullName();
+  }, [user]);
+
   return (
     <header className="header">
       <nav className="navbar-boxed">
@@ -67,11 +88,11 @@ export default function Navbar() {
               className="profile-button"
               onClick={() => setMenuOpen(!menuOpen)}
             >
-              {user.email?.charAt(0).toUpperCase()}
+              {(userFullName?.charAt(0) || 'U').toUpperCase()}
             </button>
             {menuOpen && (
               <div className="profile-dropdown">
-                <Link to="/settings" className="dropdown-item">Settings</Link>
+                <Link to="/profile" className="dropdown-item">Profile</Link>
                 <button onClick={handleLogout} className="dropdown-item">Logout</button>
               </div>
             )}
