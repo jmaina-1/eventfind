@@ -1,29 +1,51 @@
-// File: src/components/EventGrid.jsx
-import React from "react";
-import "./components.css"; 
+import React, { useEffect, useState } from "react";
+import { supabase, supabaseUrl } from "../supabaseClient";
+import "./components.css";
 
-const sampleData = [
-  {
-    title: "The Top Meeting Destination",
-    description: "One of the most unique spaces for professionals.",
-    location: "Nairobi, Private",
-    image: "https://via.placeholder.com/300x200"
-  },
-  // Duplicate this to make 6 items total
-];
+export default function EventGrid() {
+  const [events, setEvents] = useState([]);
 
-export default function EventGrid({ title }) {
+  useEffect(() => {
+    const fetchEvents = async () => {
+      const { data, error } = await supabase
+        .from("events")
+        .select("id, tittle, description, location, image_url,price,time,category,date");
+
+      if (error) {
+        console.error("Error fetching events:", error.message);
+      } else {
+        setEvents(data);
+      }
+    };
+
+    fetchEvents();
+  }, []);
+
   return (
     <div className="grid">
-      {sampleData.map((item, index) => (
-        <div key={index} className="card">
-          <img src={item.image} alt={item.title} className="card-image" />
-          <h3 className="card-title">{item.title}</h3>
-          <p className="card-description">{item.description}</p>
-          <div className="card-meta">{item.location}</div>
-          <button className="read-more">Read more</button>
-        </div>
-      ))}
+      {events.length > 0 ? (
+        events.map((item) => (
+<div  key={item.id} className="event-card">
+  <img
+    src={item.image_url || "https://via.placeholder.com/300x200"}
+    alt={item.tittle}
+    className="event-image"
+    loading="lazy"
+  />
+
+  <div className="event-details">
+    <h3 className="event-title">{item.tittle}</h3>
+    <p className="event-time">{item.time}</p>
+    <p className="event-location">{item.location}</p>
+    <p className="event-price">From ${item.price}</p>
+      <p className="event-date">{item.date}</p>
+  </div>
+</div>
+
+        ))
+      ) : (
+        <p>Loading events...</p>
+      )}
     </div>
   );
 }

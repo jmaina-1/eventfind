@@ -111,7 +111,7 @@ const handleLogin = async (e) => {
       role = existingProfile.role || 'user';
     }
 
-    navigate(role === 'admin' ? '/admindash' : '/');
+    navigate(role === 'admin' ? '/admin' : '/');
   };
 
   useEffect(() => {

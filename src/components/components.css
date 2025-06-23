@@ -77,48 +77,62 @@
 
 /*EventGrid*/
 .grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  justify-content: center;
 }
 
-.card {
-  background-color: white;
-  border: 1px solid #eee;
-  border-radius: 12px;
-  padding: 1rem;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+.event-card {
+  width: 280px;
+  border-radius: 16px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+  background: #fff;
+  transition: transform 0.2s ease-in-out;
 }
 
-.card-image {
+.event-card:hover {
+  transform: scale(1.02);
+}
+
+.event-image {
   width: 100%;
-  border-radius: 8px;
-  margin-bottom: 0.75rem;
+  height: 180px;
+  object-fit: cover;
 }
 
-.card-title {
-  font-size: 1rem;
-  font-weight: bold;
+.event-details {
+  padding: 1rem;
 }
 
-.card-description {
-  font-size: 0.875rem;
-  margin: 0.5rem 0;
-}
-
-.card-meta {
+.event-tag {
+  display: inline-block;
+  background-color: #e5e5ff;
+  color: #4f46e5;
   font-size: 0.75rem;
-  color: gray;
+  font-weight: 600;
+  padding: 0.25rem 0.5rem;
+  border-radius: 999px;
   margin-bottom: 0.5rem;
 }
 
-.read-more {
-  color: orange;
+.event-title {
+  font-size: 1.1rem;
   font-weight: 600;
-  background: none;
-  border: none;
-  cursor: pointer;
+  margin: 0.3rem 0;
 }
+
+.event-time,
+.event-location,
+.event-price,
+.event-time,
+.event-date {
+  font-size: 0.85rem;
+  color: #555;
+  margin: 0.2rem 0;
+}
+
 
 /*footer*/
 .footer {
