@@ -47,7 +47,7 @@ const UserProfile = () => {
   const { pathname } = window.location;
 
   return (
-    <div className="profile-layout">
+    <div style={{ width: '100%', height: '100%', textAlign: 'center' }} className="profile-layout">
       {/* Sidebar */}
       <aside className="profile-sidebar">
         <div className="user-name">{userData.full_name}</div>

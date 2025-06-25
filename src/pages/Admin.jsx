@@ -78,11 +78,11 @@ export default function AdminDashboard() {
     fetchStats();
   }, []);
 
-  const fetchStats = async () => {
- const { count: userCount, error: userError } = await supabase
+const fetchStats = async () => {
+  // Get total users
+  const { count: userCount, error: userError } = await supabase
     .from('users')
-    .select('*', { count: 'exact', head: true })
-    .gte('created_at', new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString());
+    .select('*', { count: 'exact', head: true });
 
   if (userError) {
     console.error('User count fetch failed:', userError);
@@ -91,31 +91,32 @@ export default function AdminDashboard() {
     setActiveUsers(userCount ?? 0);
   }
 
-const { count: eventCount, error: eventError } = await supabase
-  .from('events')
-  .select('*', { count: 'exact', head: true });
+  // Get total events
+  const { count: eventCount, error: eventError } = await supabase
+    .from('events')
+    .select('*', { count: 'exact', head: true });
 
-if (eventError) {
-  console.error('Error counting events:', eventError);
-  setEventsCount(0); // or fallback
-} else {
-  setEventsCount(eventCount ?? 0);
-}
+  if (eventError) {
+    console.error('Error counting events:', eventError);
+    setEventsCount(0);
+  } else {
+    setEventsCount(eventCount ?? 0);
+  }
 
+  // Get total ticket sales
+  const { data: salesData, error: salesError } = await supabase
+    .from('ticket_sales')
+    .select('amount');
 
+  if (!salesError && salesData) {
+    const totalSales = salesData.reduce((acc, sale) => acc + sale.amount, 0);
+    setSales(totalSales);
+  }
+};
 
-    const { data: salesData, error: salesError } = await supabase
-      .from('ticket_sales')
-      .select('amount');
-
-    if (!salesError && salesData) {
-      const totalSales = salesData.reduce((acc, sale) => acc + sale.amount, 0);
-      setSales(totalSales);
-    }
-  };
 
   return (
-    <div className="admin-dashboard">
+    <div style={{ width: '100%', height: '100%', textAlign: 'center' }}className="admin-dashboard">
       <h2>Admin Dashboard</h2>
 
       <div className="dashboard-cards">
@@ -129,7 +130,7 @@ if (eventError) {
         </div>
         <div className="card">
           <h3>Total Sales</h3>
-          <p>${sales}</p>
+          <p>Ksh.{sales}</p>
         </div>
       </div>
 
@@ -216,7 +217,7 @@ if (eventError) {
       <td>{ev.location}</td>
       <td>{ev.category}</td>
       <td>{ev.time}</td>
-        <td>${ev.price.toFixed(2)}</td>
+        <td>Ksh.{ev.price.toFixed(2)}</td>
       <td>
         <Link to={`/edit-event/${ev.id}`} className="admin-btn small">Edit</Link>
       </td>

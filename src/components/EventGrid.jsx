@@ -22,7 +22,7 @@ export default function EventGrid() {
   }, []);
 
   return (
-    <div className="grid">
+    <div  style={{ width: '100%', height: '100%', textAlign: 'center' }}className="grid">
       {events.length > 0 ? (
         events.map((item) => (
 <div  key={item.id} className="event-card">
