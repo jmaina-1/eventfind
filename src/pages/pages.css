@@ -27,8 +27,8 @@ body, html {
   flex: 1;
   padding: 40px;
   display: flex;
-  align-items: center;
-  justify-content: center;
+  align-items: left;
+  justify-content: left;
 }
 
 .form {
@@ -348,6 +348,8 @@ input[type="password"] {
   gap: 1rem;
   max-width: 600px;
   margin-top: 1rem;
+  justify-content: left;
+  align-items: left;
 }
 
 .form-group {
@@ -399,4 +401,206 @@ input[type="password"] {
   margin-top: 0.5rem;
   font-weight: 500;
   color: green;
+}
+.event-page-container {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+  font-family: 'Segoe UI', sans-serif;
+  color: #1a1a1a;
+  background-color: #fff;
+}
+
+.event-page-header {
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 2rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.event-page-image {
+  width: 100%;
+  height: 400px;
+  object-fit: cover;
+}
+
+.event-page-title {
+  font-size: 2rem;
+  font-weight: bold;
+  margin-bottom: 1rem;
+  color: #2c3e50;
+}
+
+.event-page-info {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  font-size: 1rem;
+  margin-bottom: 1.5rem;
+  background: #f7f7f7;
+  padding: 1rem;
+  border-radius: 8px;
+}
+
+.event-page-info p {
+  flex: 1 1 200px;
+  margin: 0;
+}
+
+.event-page-description {
+  font-size: 1.1rem;
+  line-height: 1.6;
+  margin-bottom: 2rem;
+  color: #444;
+}
+
+.book-event-button {
+  background-color: #d75c1b;
+  color: white;
+  padding: 0.75rem 1.5rem;
+  font-size: 1rem;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.3s ease;
+}
+
+.book-event-button:hover {
+  background-color: #005fa3;
+}
+
+.back-link {
+  display: inline-block;
+  margin-top: 2rem;
+  text-decoration: none;
+  color: #d75c1b;
+  font-weight: 500;
+  transition: color 0.2s;
+}
+
+.back-link:hover {
+  color: #005fa3;
+}
+
+.loading-text {
+  text-align: center;
+  font-size: 1.2rem;
+  margin-top: 5rem;
+  color: #888;
+}
+
+.admin-btn.danger {
+  background-color: #e74c3c;
+  color: white;
+}
+
+.admin-btn.cancel {
+  background-color: #7f8c8d;
+  color: white;
+}
+.create-event-form {
+  background: #ffffff;
+  border: 1px solid #ddd;
+  border-radius: 12px;
+  padding: 2rem;
+  margin: 2rem auto;
+  max-width: 700px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05);
+}
+
+.create-event-form h3 {
+  margin-bottom: 1.5rem;
+  font-size: 1.6rem;
+  color: #333;
+  font-weight: bold;
+}
+
+.event-form .form-buttons {
+  display: flex;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.admin-btn.cancel {
+  background-color: #aaa;
+  color: white;
+}
+
+.fade-in {
+  animation: fadeIn 0.4s ease-in-out;
+} 
+
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.6);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.modal-content {
+  background-color: #fff;
+  padding: 2rem;
+  border-radius: 12px;
+  max-width: 400px;
+  width: 90%;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+  text-align: center;
+}
+
+.modal-content h2 {
+  margin-bottom: 1rem;
+  font-size: 1.5rem;
+  color: #2c3e50;
+}
+
+.phone-input {
+  width: 100%;
+  padding: 0.75rem;
+  font-size: 1rem;
+  margin: 1rem 0;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+}
+
+.modal-buttons {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.pay-button, .cancel-button {
+  padding: 0.75rem 1rem;
+  font-size: 1rem;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+}
+
+.pay-button {
+  background-color: #0077cc;
+  color: #fff;
+}
+
+.pay-button:hover {
+  background-color: #005fa3;
+}
+
+.cancel-button {
+  background-color: #ddd;
+}
+
+.cancel-button:hover {
+  background-color: #bbb;
 }

@@ -200,3 +200,9 @@
 .dropdown-item:hover {
   background-color: #f37021;
 }
+
+.event-card-link {
+  text-decoration: none;
+  color: inherit;
+}
+

@@ -2,7 +2,7 @@ import React from "react";
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import Home from "./pages/Home";
-import Events from "./pages/Events";
+import Events from "./pages/EventPage";
 import Login from "./pages/AuthPage";
 import Footer from "./components/Footer";
 import Profile from "./pages/UserProfile";
@@ -36,6 +36,9 @@ function App() {
                 </AdminRoute>
               }
             />
+            <Route
+              path="/event/:id"
+              element={<Events />}/>   
           </Routes>
         </div>
         <Footer />

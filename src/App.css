@@ -109,30 +109,3 @@ html, body, #root {
   height: 100%;
   margin: 0;
 }
-
-/* Wrap entire app to 100vh */
-.app-wrapper {
-  height: 100vh;
-  display: flex;
-  flex-direction: column;
-}
-
-/* Fixed height for navbar and footer */
-nav, .navbar {
-  height: 10vh;
-}
-
-/* Main content takes remaining height */
-.main-content {
-  flex: 1;
-  overflow: hidden; /* Prevent scroll */
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 1rem;
-}
-
-/* Optional: Footer height */
-.footer {
-  height: 10vh;
-}
