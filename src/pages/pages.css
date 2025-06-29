@@ -11,15 +11,18 @@ body, html {
   justify-content: center;
   align-items: center;
   min-height: 100vh;
+  
 }
 
 .auth-box {
   display: flex;
-  max-width: 900px;
+  max-width: 600px;
   width: 100%;
   box-shadow: 0 0 10px rgba(0,0,0,0.1);
   border-radius: 10px;
   overflow: hidden;
+  justify-content: center;
+  align-items: center ;
 }
 
 
@@ -348,8 +351,7 @@ input[type="password"] {
   gap: 1rem;
   max-width: 600px;
   margin-top: 1rem;
-  justify-content: left;
-  align-items: left;
+
 }
 
 .form-group {

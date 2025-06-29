@@ -7,7 +7,7 @@ export default function EventPage() {
   const { id } = useParams();
   const [event, setEvent] = useState(null);
   const [showModal, setShowModal] = useState(false);
-  const [phoneNumber, setPhoneNumber] = useState(null);
+  const [phoneNumber, setPhoneNumber] = useState("");
 
   useEffect(() => {
    const fetchPhoneNumber = async () => {

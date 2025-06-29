@@ -65,62 +65,73 @@ export default function AdminDashboard() {
   };
 
   const handleSubmit = async (e) => {
-    e.preventDefault();
+  e.preventDefault();
 
-    let imageUrl = '';
+  let imageUrl = '';
 
-    if (imageFile) {
-      const fileExt = imageFile.name.split('.').pop();
-      const fileName = `${Date.now()}.${fileExt}`;
-      const { error } = await supabase.storage
-        .from('event-images')
-        .upload(fileName, imageFile);
+  // If a new image was selected, upload it
+  if (imageFile) {
+    const fileExt = imageFile.name.split('.').pop();
+    const fileName = `${Date.now()}.${fileExt}`;
+    const { error: uploadError } = await supabase.storage
+      .from('event-images')
+      .upload(fileName, imageFile);
 
-      if (error) {
-        setMessage('Image upload failed');
-        return;
-      }
-
-      imageUrl = `${supabaseUrl}/storage/v1/object/public/event-images/${fileName}`;
+    if (uploadError) {
+      setMessage('Image upload failed');
+      return;
     }
 
-    const payload = {
-      tittle,
-      description,
-      date,
-      time,
-      location,
-      category,
-      price: parseFloat(price),
-    };
+    imageUrl = `${supabaseUrl}/storage/v1/object/public/event-images/${fileName}`;
+  }
 
-    if (imageUrl) {
-      payload.image_url = imageUrl;
-    }
-
-    if (editingEventId) {
-      const { error } = await supabase
-        .from('events')
-        .update(payload)
-        .eq('id', editingEventId);
-
-      if (error) {
-        setMessage('Error updating event');
-      } else {
-        setMessage('Event updated!');
-        setEditingEventId(null);
-        window.location.reload();
-      }
-    } else {
-      const { error } = await supabase.from('events').insert(payload);
-      if (error) {
-        setMessage('Error creating event');
-      } else {
-        setMessage('Event created!');
-        window.location.reload();
-      }
-    }
+  // Prepare the payload
+  const payload = {
+    tittle,
+    description,
+    date,
+    time,
+    location,
+    category,
+    price: parseFloat(price),
   };
+
+  // If a new image was uploaded, add it to the payload
+  if (imageUrl) {
+    payload.image_url = imageUrl;
+  } else if (editingEventId) {
+    // Use existing image_url if no new one was uploaded
+    const existingEvent = events.find(e => e.id === editingEventId);
+    if (existingEvent?.image_url) {
+      payload.image_url = existingEvent.image_url;
+    }
+  }
+
+  // Update or Insert
+  if (editingEventId) {
+    const { error } = await supabase
+      .from('events')
+      .update(payload)
+      .eq('id', editingEventId);
+
+    if (error) {
+      setMessage(`Error updating event: ${error.message}`);
+    } else {
+      setMessage('✅ Event updated!');
+      setEditingEventId(null);
+      window.location.reload();
+    }
+  } else {
+    const { error } = await supabase.from('events').insert(payload);
+    if (error) {
+      setMessage(`Error creating event: ${error.message}`);
+    } else {
+      setMessage('✅ Event created!');
+      window.location.reload();
+    }
+  }
+};
+
 
   useEffect(() => {
     const fetchEvents = async () => {

@@ -26,42 +26,41 @@ const AuthPage = () => {
     setAuthMessage('');
     setPasswordError('');
   };
-const handleRegister = async (e) => {
-  e.preventDefault();
 
-  setPasswordError('');
-  setAuthMessage('');
+  const handleRegister = async (e) => {
+    e.preventDefault();
+    setPasswordError('');
+    setAuthMessage('');
 
-  if (registerPassword !== confirmPassword) {
-    setPasswordError('❌ Passwords do not match');
-    return;
-  }
-  localStorage.setItem('pendingFullName', fullName);
-  localStorage.setItem('pendingPhone', phone);
-  localStorage.setItem('pendingEmail', email);
-  // Step 1: Sign up with Supabase Auth (with email confirmation)
-  const { data, error } = await supabase.auth.signUp({
-    email,
-    password: registerPassword,
-  });
+    if (registerPassword !== confirmPassword) {
+      setPasswordError('❌ Passwords do not match');
+      return;
+    }
 
-  if (error) {
-    setAuthMessage(`❌ ${error.message}`);
-    return;
-  }
+    localStorage.setItem('pendingFullName', fullName);
+    localStorage.setItem('pendingPhone', phone);
+    localStorage.setItem('pendingEmail', email);
 
-  // Step 2: Show success message — wait for email verification
-  setAuthMessage('✅ Registration successful! Please check your email to verify your account before logging in.');
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password: registerPassword,
+    });
 
-  // Optional: Clear form or disable input
-  setTimeout(() => {
-    window.location.reload();
-  }, 5000);
-};
+    if (error) {
+      setAuthMessage(`❌ ${error.message}`);
+      return;
+    }
 
+    setAuthMessage(
+      '✅ Registration successful! Please check your email to verify your account before logging in.'
+    );
 
+    setTimeout(() => {
+      window.location.reload();
+    }, 5000);
+  };
 
-const handleLogin = async (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
     setAuthMessage('');
 
@@ -78,7 +77,6 @@ const handleLogin = async (e) => {
     const user = data.user;
     if (!user) return;
 
-    // Check if profile exists
     const { data: existingProfile, error: checkError } = await supabase
       .from('users')
       .select('*')
@@ -88,7 +86,6 @@ const handleLogin = async (e) => {
     let role = 'user';
 
     if (!existingProfile) {
-      // Create profile
       const fullName = localStorage.getItem('pendingFullName');
       const phone = localStorage.getItem('pendingPhone');
 
@@ -107,7 +104,6 @@ const handleLogin = async (e) => {
         return;
       }
     } else {
-      // Use the existing role
       role = existingProfile.role || 'user';
     }
 
@@ -115,6 +111,18 @@ const handleLogin = async (e) => {
   };
 
   useEffect(() => {
+    const url = new URL(window.location.href);
+    const type = url.searchParams.get('type');
+    const accessToken = url.searchParams.get('access_token');
+
+    if (type === 'signup' && accessToken) {
+
+      window.history.replaceState({}, document.title, '/login');
+      setAuthMessage('✅ Email confirmed! You can now log in.');
+      return;
+    }
+
+
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (session) {
         navigate('/');
@@ -126,7 +134,6 @@ const handleLogin = async (e) => {
     <div className={`auth-container ${isRegistering ? 'register-mode' : ''}`}>
       <div className="auth-box">
         <div className="form-container">
-
           {/* Login Form */}
           {!isRegistering && (
             <form className="form login-form" onSubmit={handleLogin}>
@@ -169,11 +176,11 @@ const handleLogin = async (e) => {
               <h2>Create Account</h2>
               <input
                 type="text"
-               placeholder="Full Name"
-               value={fullName}
-               onChange={(e) => setFullName(e.target.value)}
-               required
-/>
+                placeholder="Full Name"
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                required
+              />
               <input
                 type="email"
                 placeholder="Email"
@@ -206,10 +213,10 @@ const handleLogin = async (e) => {
               />
               <input
                 type="tel"
-               placeholder="Phone"
-               value={phone}
-               onChange={(e) => setPhone(e.target.value)}
-               />
+                placeholder="Phone"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+              />
 
               {passwordError && <p className="error-msg">{passwordError}</p>}
               {authMessage && <p className="error-msg">{authMessage}</p>}
@@ -223,7 +230,6 @@ const handleLogin = async (e) => {
               </p>
             </form>
           )}
-
         </div>
       </div>
     </div>
@@ -231,5 +237,3 @@ const handleLogin = async (e) => {
 };
 
 export default AuthPage;
-
-
