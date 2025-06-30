@@ -32,4 +32,5 @@ const response = await axios.post(
       Pay KES {amount} via M-Pesa
     </button>
   );
+  
 }

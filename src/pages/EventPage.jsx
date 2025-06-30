@@ -15,9 +15,8 @@ export default function EventPage() {
 
 const handlePaymentResponse = async (data) => {
   console.log("Initial payment response:", data);
-  setShowModal(false); // Hide modal immediately);
-  console.log("🔄 Starting loading...");
-  setLoadingPayment(true); // Show loading message/spinner
+  setShowModal(false);
+  setLoadingPayment(true);
 
   const invoiceId = data?.invoice?.invoice_id;
   if (!invoiceId) {
@@ -26,17 +25,21 @@ const handlePaymentResponse = async (data) => {
     return;
   }
 
-  const maxRetries = 30;
   let attempts = 0;
   let paymentStatus = "PENDING";
 
-  while (attempts < maxRetries) {
+  while (attempts < 30) {
     try {
-      const statusResponse = await fetch(
-        `http://localhost:5000/api/payment-status/${invoiceId}`,
-        console.log("🔍 Checking invoice ID:", invoiceId)
+      console.log("🔍 Checking invoice ID:", invoiceId);
 
-      );
+      const statusResponse = await fetch("http://localhost:5000/api/payment-status", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ invoice_id: invoiceId }),
+      });
+
       const result = await statusResponse.json();
       console.log(`Attempt ${attempts + 1}:`, result);
 
@@ -49,10 +52,10 @@ const handlePaymentResponse = async (data) => {
     }
 
     attempts++;
-    await new Promise((r) => setTimeout(r, 3000)); // 3 seconds
+    await new Promise((r) => setTimeout(r, 3000)); // Wait 3s before retry
   }
 
-  setLoadingPayment(false); // Done waiting, hide loading
+  setLoadingPayment(false);
 
   if (paymentStatus === "PAID") {
     const {
@@ -62,11 +65,7 @@ const handlePaymentResponse = async (data) => {
     if (!user) return alert("User not found.");
 
     await supabase.from("rsvp").insert([
-      {
-        user_id: user.id,
-        event_id: event.id,
-        phone: phoneNumber,
-      },
+      { user_id: user.id, event_id: event.id, phone: phoneNumber },
     ]);
 
     await supabase.from("ticket_sales").insert([

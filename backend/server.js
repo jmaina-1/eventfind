@@ -36,19 +36,20 @@ app.post("/api/stk-push", async (req, res) => {
     res.status(500).json({ error: "STK push failed", details: error.response?.data });
   }
 });
-app.get("/api/payment-status/:invoice_id", async (req, res) => {
-  const { invoice_id } = req.params;
+app.post("/api/status", async (req, res) => {
+  const { invoice_id } = req.body;
 
   console.log("Checking payment status for:", invoice_id);
-  console.log("Using secret:", process.env.INTASEND_SECRET_KEY);
 
   try {
-    const response = await axios.get(
-      `https://sandbox.intasend.com/api/v1/payment-status/${invoice_id}`,
+    const response = await axios.post(
+      "https://sandbox.intasend.com/api/status/",
+      { invoice_id }, 
       {
         headers: {
           Authorization: `Bearer ${process.env.INTASEND_SECRET_KEY}`,
-        },
+          "Content-Type": "application/json"
+        }
       }
     );
 
@@ -56,9 +57,10 @@ app.get("/api/payment-status/:invoice_id", async (req, res) => {
     res.json(response.data);
   } catch (error) {
     console.error("❌ Status Check Error:", error.response?.data || error.message);
-    res.status(500).json({ error: "Failed to check status" });
+    res.status(500).json({ error: "Failed to check status", details: error.response?.data });
   }
 });
+
 
 
 
