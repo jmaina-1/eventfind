@@ -206,3 +206,28 @@
   color: inherit;
 }
 
+.category-toggle-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  margin-bottom: 20px;
+  margin-top: 20px;
+}
+
+.category-toggle-button {
+  padding: 8px 14px;
+  border: none;
+  border-radius: 20px;
+  background-color: #eee;
+  color: #333;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.category-toggle-button.active,
+.category-toggle-button:hover {
+  background-color: #f37021;
+  color: white;
+}
+

@@ -1,113 +1,36 @@
 import React, { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { supabase } from "../supabaseClient";
-import MpesaPayment from "../components/MpesaPayment";
 import "./pages.css";
+
+import "intasend-inlinejs-sdk";
 
 export default function EventPage() {
   const { id } = useParams();
   const [event, setEvent] = useState(null);
-  const [showModal, setShowModal] = useState(false);
-  const [phoneNumber, setPhoneNumber] = useState("");
   const [currentUser, setCurrentUser] = useState(null);
-  const [loadingPayment, setLoadingPayment] = useState(false);
-
-
-const handlePaymentResponse = async (data) => {
-  console.log("Initial payment response:", data);
-  setShowModal(false);
-  setLoadingPayment(true);
-
-  const invoiceId = data?.invoice?.invoice_id;
-  if (!invoiceId) {
-    setLoadingPayment(false);
-    alert("Payment failed to start.");
-    return;
-  }
-
-  let attempts = 0;
-  let paymentStatus = "PENDING";
-
-  while (attempts < 30) {
-    try {
-      console.log("🔍 Checking invoice ID:", invoiceId);
-
-      const statusResponse = await fetch("http://localhost:5000/api/payment-status", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ invoice_id: invoiceId }),
-      });
-
-      const result = await statusResponse.json();
-      console.log(`Attempt ${attempts + 1}:`, result);
-
-      if (result.status === "PAID") {
-        paymentStatus = "PAID";
-        break;
-      }
-    } catch (error) {
-      console.error("Error checking payment status:", error);
-    }
-
-    attempts++;
-    await new Promise((r) => setTimeout(r, 3000)); // Wait 3s before retry
-  }
-
-  setLoadingPayment(false);
-
-  if (paymentStatus === "PAID") {
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-
-    if (!user) return alert("User not found.");
-
-    await supabase.from("rsvp").insert([
-      { user_id: user.id, event_id: event.id, phone: phoneNumber },
-    ]);
-
-    await supabase.from("ticket_sales").insert([
-      {
-        user_id: user.id,
-        event_id: event.id,
-        amount: event.price,
-        invoice_id: invoiceId,
-        status: "PAID",
-      },
-    ]);
-
-    alert("🎉 Payment successful! Your ticket has been booked.");
-  } else {
-    alert("⚠️ Payment was not completed. Try again.");
-  }
-};
-
+  const [phoneNumber, setPhoneNumber] = useState("");
 
   useEffect(() => {
-   const fetchPhoneNumber = async () => {
-    const {
-      data: { user },
-      error: userError
-    } = await supabase.auth.getUser();
+    const fetchUserData = async () => {
+      const {
+        data: { user },
+        error
+      } = await supabase.auth.getUser();
 
-    if (user) {
-      setCurrentUser(user);
-      const { data, error } = await supabase
-        .from("users")
-        .select("phone")
-        .eq("id", user.id)
-        .single();
-
-      if (!error && data?.phone) {
-        setPhoneNumber(data.phone);
+      if (user) {
+        setCurrentUser(user);
+        const { data } = await supabase
+          .from("users")
+          .select("phone")
+          .eq("id", user.id)
+          .single();
+        if (data?.phone) setPhoneNumber(data.phone);
+      } else {
+        console.error("No user:", error?.message);
       }
-    } else {
-      console.error("No user logged in:", userError?.message);
-    }
-  };
-    fetchPhoneNumber();
+    };
+
     const fetchEvent = async () => {
       const { data, error } = await supabase
         .from("events")
@@ -122,13 +45,46 @@ const handlePaymentResponse = async (data) => {
       }
     };
 
+    fetchUserData();
     fetchEvent();
   }, [id]);
 
-  const handleBooking = () => {
-    setShowModal(true);
-  };
+  useEffect(() => {
+    if (event && currentUser) {
+      const intaSend = new window.IntaSend({
+        publicAPIKey: "INTASEND_PUBLIC_KEY_HERE", // 🔁 Replace with your real public key
+        live: false,
+      });
 
+      intaSend
+        .on("COMPLETE", async (res) => {
+          console.log("✅ Payment complete:", res);
+
+          await supabase.from("rsvp").insert([
+            { user_id: currentUser.id, event_id: event.id, phone: phoneNumber },
+          ]);
+
+          await supabase.from("ticket_sales").insert([
+            {
+              user_id: currentUser.id,
+              event_id: event.id,
+              amount: event.price,
+              invoice_id: res.invoice.invoice_id,
+              status: "PAID",
+            },
+          ]);
+
+          alert("🎉 Ticket booked successfully!");
+        })
+        .on("FAILED", (res) => {
+          console.log("❌ Payment failed:", res);
+          alert("Payment failed. Please try again.");
+        })
+        .on("IN-PROGRESS", () => {
+          console.log("Processing...");
+        });
+    }
+  }, [event, currentUser, phoneNumber]);
 
   if (!event) return <p className="loading-text">Loading event details...</p>;
 
@@ -155,56 +111,18 @@ const handlePaymentResponse = async (data) => {
 
         <p className="event-page-description">{event.description}</p>
 
-        <button className="book-event-button" onClick={handleBooking}>
+        {/* 🔁 IntaSend Button */}
+        <button
+          className="intaSendPayButton book-event-button"
+          data-amount={event.price}
+          data-currency="KES"
+          data-email={currentUser?.email || "demo@example.com"}
+        >
           Book This Event
         </button>
 
         <Link to="/" className="back-link">← Back to All Events</Link>
       </div>
-
-      {/* Modal Overlay */}
-{showModal && (
-  <div className="modal-overlay">
-    <div className="modal-content">
-      <h2>Pay with M-Pesa</h2>
-      <p>Confirm your phone number and proceed:</p>
-
-      <input
-        type="tel"
-        value={phoneNumber ?? ""}
-        onChange={(e) => setPhoneNumber(e.target.value)}
-        className="phone-input"
-        placeholder="Enter your phone number"
-      />
-
-      <div className="modal-buttons">
-        {/* Trigger payment component */}
-        <MpesaPayment
-          amount={event.price}
-          phone={phoneNumber}
-          email={currentUser.email || "test@example.com"} // or get from user
-          onPaid={handlePaymentResponse}
-        />
-
-        <button onClick={() => setShowModal(false)} className="cancel-button">
-          Cancel
-        </button>
-      </div>
-    </div>
-  </div>
-)}
-
-      {/* Loading State */}
-      {loadingPayment && (
-        <div className="loading-overlay">
-          <div className="loading-message">
-            <div className="spinner">
-              <p>Processing payment, please wait...</p>
-            </div>
-          </div>
-        </div>
-      )}
-
     </div>
   );
 }
