@@ -2,13 +2,39 @@ import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { supabase } from '../supabaseClient';
 import './pages.css';
+import { useLocation } from "react-router-dom";
 
 const UserProfile = () => {
   const [user, setUser] = useState(null);
   const navigate = useNavigate();
   const [userData, setUserData] = useState(null);
-  const [activeSection, setActiveSection] = useState('profile');
- useEffect(() => {
+const location = useLocation();
+const queryParams = new URLSearchParams(location.search);
+const sectionParam = queryParams.get("section");
+const [activeSection, setActiveSection] = useState(sectionParam || "profile");
+const [bookedEvents, setBookedEvents] = useState([]);
+
+useEffect(() => {
+  const fetchBookedEvents = async () => {
+    if (!userData) return;
+
+    const { data, error } = await supabase
+      .from("ticket_sales") // or 'rsvp', depending on which table stores bookings
+      .select("event_id, events(*)") // assuming there's a relation to 'events'
+      .eq("user_id", userData.id);
+
+    if (error) {
+      console.error("Error fetching booked events:", error.message);
+    } else {
+      const events = data.map((row) => row.events); // flatten event list
+      setBookedEvents(events);
+    }
+  };
+
+  fetchBookedEvents();
+}, [userData]);
+
+useEffect(() => {
     const fetchProfile = async () => {
       const {
         data: { session },
@@ -162,12 +188,30 @@ const UserProfile = () => {
         )}
 
         {activeSection === "events" && (
-          <>
-            <h2>My Events</h2>
-            <p>Here you can manage all your registered or hosted events.</p>
-            {/* Add your events UI here */}
-          </>
-        )}
+  <>
+    <h2>My Events</h2>
+    {bookedEvents.length === 0 ? (
+      <p>You have not booked any events yet.</p>
+    ) : (
+      <div className="event-cards-container">
+        {bookedEvents.map((event) => (
+          <div key={event.id} className="event-card">
+            <img src={event.image_url} alt={event.title} className="event-image" />
+            <div className="event-info">
+              <h3>{event.title}</h3>
+              <p><strong>Date:</strong> {event.date}</p>
+              <p><strong>Location:</strong> {event.location}</p>
+              <Link to={`/event/${event.id}`} className="event-link">
+                View Event
+              </Link>
+            </div>
+          </div>
+        ))}
+      </div>
+    )}
+  </>
+)}
+
 
         {activeSection === "settings" && (
           <>

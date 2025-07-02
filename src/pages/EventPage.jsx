@@ -2,7 +2,6 @@ import React, { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { supabase } from "../supabaseClient";
 import "./pages.css";
-
 import "intasend-inlinejs-sdk";
 
 export default function EventPage() {
@@ -48,45 +47,49 @@ export default function EventPage() {
     fetchUserData();
     fetchEvent();
   }, [id]);
+useEffect(() => {
+  if (!event || !currentUser) return;
 
-  useEffect(() => {
-    if (event && currentUser) {
-      const intaSend = new window.IntaSend({
-        publicAPIKey: "ISPubKey_test_c7bd93f0-a203-41fc-afb5-48e75d0fd048", 
-        live: false,
-      });
+  const intaSend = new window.IntaSend({
+    publicAPIKey: "ISPubKey_test_c7bd93f0-a203-41fc-afb5-48e75d0fd048",
+    live: false,
+  });
 
-      intaSend
-        .on("COMPLETE", async (res) => {
-          console.log("✅ Payment complete:", res);
+  intaSend
+    .on("COMPLETE", async (response) => {
+      console.log("✅ Payment complete:", response);
 
-          await supabase.from("rsvp").insert([
-            { user_id: currentUser.id, event_id: event.id, phone: phoneNumber },
-          ]);
+      await supabase.from("rsvp").insert([
+        { user_id: currentUser.id, event_id: event.id, phone: phoneNumber },
+      ]);
 
-          await supabase.from("ticket_sales").insert([
-            {
-              user_id: currentUser.id,
-              event_id: event.id,
-              amount: event.price,
-              invoice_id: res.invoice.invoice_id,
-              status: "PAID",
-            },
-          ]);
+      await supabase.from("ticket_sales").insert([
+        {
+          user_id: currentUser.id,
+          event_id: event.id,
+          amount: event.price,
+          invoice_id: response.invoice_id,
+        },
+      ]);
 
-          alert("🎉 Ticket booked successfully!");
-        })
-        .on("FAILED", (res) => {
-          console.log("❌ Payment failed:", res);
-          alert("Payment failed. Please try again.");
-        })
-        .on("IN-PROGRESS", () => {
-          console.log("Processing...");
-        });
-    }
-  }, [event, currentUser, phoneNumber]);
+      // ✅ Redirect to profile's "My Events"
+      window.location.href = "/profile?section=events";
+    })
+    .on("FAILED", (response) => {
+      console.log("❌ Payment failed:", response);
+    })
+    .on("IN-PROGRESS", () => {
+      console.log("⌛ Payment in progress...");
+    });
+
+  // ❌ Do NOT call .attach() here
+}, [event, currentUser, phoneNumber]);
+
+
 
   if (!event) return <p className="loading-text">Loading event details...</p>;
+
+
 
   return (
     <div className="event-page-container">
