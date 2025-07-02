@@ -52,7 +52,7 @@ export default function EventPage() {
   useEffect(() => {
     if (event && currentUser) {
       const intaSend = new window.IntaSend({
-        publicAPIKey: "INTASEND_PUBLIC_KEY_HERE", // 🔁 Replace with your real public key
+        publicAPIKey: "ISPubKey_test_c7bd93f0-a203-41fc-afb5-48e75d0fd048", 
         live: false,
       });
 
@@ -92,7 +92,7 @@ export default function EventPage() {
     <div className="event-page-container">
       <div className="event-page-header">
         <img
-          src={event.image_url || "https://via.placeholder.com/800x400"}
+          src={event.image_url}
           alt={event.tittle}
           className="event-page-image"
         />
@@ -114,7 +114,7 @@ export default function EventPage() {
         {/* 🔁 IntaSend Button */}
         <button
           className="intaSendPayButton book-event-button"
-          data-amount={event.price}
+          data-amount="10"
           data-currency="KES"
           data-email={currentUser?.email || "demo@example.com"}
         >
