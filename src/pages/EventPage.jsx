@@ -56,8 +56,8 @@ useEffect(() => {
   });
 
   intaSend
-    .on("COMPLETE", async (response) => {
-      console.log("✅ Payment complete:", response);
+    .on("COMPLETE", async (results) => {
+      console.log("✅ Payment complete:", results);
 
       await supabase.from("rsvp").insert([
         { user_id: currentUser.id, event_id: event.id, phone: phoneNumber },
@@ -68,18 +68,18 @@ useEffect(() => {
           user_id: currentUser.id,
           event_id: event.id,
           amount: event.price,
-          invoice_id: response.invoice_id,
+          invoice_id: results.invoice_id,
         },
       ]);
 
       // ✅ Redirect to profile's "My Events"
       window.location.href = "/profile?section=events";
     })
-    .on("FAILED", (response) => {
-      console.log("❌ Payment failed:", response);
+    .on("FAILED", (results) => {
+      console.log("❌ Payment failed:", results);
     })
-    .on("IN-PROGRESS", () => {
-      console.log("⌛ Payment in progress...");
+    .on("IN-PROGRESS", (results) => {
+      console.log("⌛ Payment in progress..." , results);
     });
 
   // ❌ Do NOT call .attach() here
