@@ -74,8 +74,6 @@ export default function Navbar() {
 
         <ul className="nav-menu">
           <li><Link to="/" style={{ textDecoration: 'none', color: 'inherit' }}>Home</Link></li>
-          <li><a href="#events">Events</a></li>
-          <li><a href="#about">About</a></li>
         </ul>
 
         {!user ? (

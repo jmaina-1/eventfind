@@ -1,6 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import { supabase, supabaseUrl } from '../supabaseClient';
-import { useNavigate } from 'react-router-dom';
+import {
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  Tooltip,
+  ResponsiveContainer,
+  CartesianGrid,
+  Legend,
+} from 'recharts';
 import './pages.css';
 
 export default function AdminDashboard() {
@@ -10,6 +19,8 @@ export default function AdminDashboard() {
   const [eventsCount, setEventsCount] = useState(0);
   const [showCreateEvent, setShowCreateEvent] = useState(false);
   const [editingEventId, setEditingEventId] = useState(null);
+  const [salesSummary, setSalesSummary] = useState([]);
+  const [showSalesPopup, setShowSalesPopup] = useState(false);
 
   const [tittle, setTittle] = useState('');
   const [description, setDescription] = useState('');
@@ -20,8 +31,41 @@ export default function AdminDashboard() {
   const [message, setMessage] = useState('');
   const [price, setPrice] = useState(0);
   const [time, setTime] = useState('');
+    const [chartData, setChartData] = useState([]);
 
-  const navigate = useNavigate();
+  const fetchSalesData = async () => {
+    const { data: salesData, error: salesError } = await supabase
+      .from('ticket_sales')
+      .select('event_id, amount');
+
+    const { data: eventsData, error: eventError } = await supabase
+      .from('events')
+      .select('id, tittle');
+
+    if (salesError || eventError) {
+      console.error("Error loading data");
+      return;
+    }
+
+    const summaryMap = {};
+
+    for (let sale of salesData) {
+      const event = eventsData.find(e => e.id === sale.event_id);
+      const title = event?.tittle || 'Unknown';
+      if (!summaryMap[title]) {
+        summaryMap[title] = { title, bookings: 0, revenue: 0 };
+      }
+      summaryMap[title].bookings += 1;
+      summaryMap[title].revenue += sale.amount;
+    }
+
+    const summaryList = Object.values(summaryMap);
+    setChartData(summaryList);
+  };
+
+  useEffect(() => {
+    fetchSalesData();
+  }, []);
 
   const startEdit = (event) => {
     setEditingEventId(event.id);
@@ -51,6 +95,39 @@ export default function AdminDashboard() {
     setShowCreateEvent(false);
   };
 
+  const fetchSalesSummary = async () => {
+    const { data: salesData, error: salesError } = await supabase
+      .from('ticket_sales')
+      .select('event_id, amount');
+
+    const { data: eventData, error: eventError } = await supabase
+      .from('events')
+      .select('id, tittle');
+
+    if (salesError || eventError) {
+      console.error("Error fetching sales insights");
+      return;
+    }
+
+    const summaryMap = {};
+
+    for (let sale of salesData) {
+      const id = sale.event_id;
+      if (!summaryMap[id]) {
+        const ev = eventData.find(e => e.id === id);
+        summaryMap[id] = {
+          title: ev?.tittle || "Unknown Event",
+          count: 0,
+          revenue: 0,
+        };
+      }
+      summaryMap[id].count += 1;
+      summaryMap[id].revenue += sale.amount;
+    }
+
+    setSalesSummary(Object.values(summaryMap));
+  };
+
   const deleteEvent = async (id) => {
     const confirm = window.confirm("Are you sure you want to delete this event?");
     if (!confirm) return;
@@ -65,73 +142,67 @@ export default function AdminDashboard() {
   };
 
   const handleSubmit = async (e) => {
-  e.preventDefault();
+    e.preventDefault();
 
-  let imageUrl = '';
+    let imageUrl = '';
 
-  // If a new image was selected, upload it
-  if (imageFile) {
-    const fileExt = imageFile.name.split('.').pop();
-    const fileName = `${Date.now()}.${fileExt}`;
-    const { error: uploadError } = await supabase.storage
-      .from('event-images')
-      .upload(fileName, imageFile);
+    if (imageFile) {
+      const fileExt = imageFile.name.split('.').pop();
+      const fileName = `${Date.now()}.${fileExt}`;
+      const { error: uploadError } = await supabase.storage
+        .from('event-images')
+        .upload(fileName, imageFile);
 
-    if (uploadError) {
-      setMessage('Image upload failed');
-      return;
+      if (uploadError) {
+        setMessage('Image upload failed');
+        return;
+      }
+
+      imageUrl = `${supabaseUrl}/storage/v1/object/public/event-images/${fileName}`;
     }
 
-    imageUrl = `${supabaseUrl}/storage/v1/object/public/event-images/${fileName}`;
-  }
+    const payload = {
+      tittle,
+      description,
+      date,
+      time,
+      location,
+      category,
+      price: parseFloat(price),
+    };
 
-  // Prepare the payload
-  const payload = {
-    tittle,
-    description,
-    date,
-    time,
-    location,
-    category,
-    price: parseFloat(price),
+    if (imageUrl) {
+      payload.image_url = imageUrl;
+    } else if (editingEventId) {
+      const existingEvent = events.find(e => e.id === editingEventId);
+      if (existingEvent?.image_url) {
+        payload.image_url = existingEvent.image_url;
+      }
+    }
+
+    if (editingEventId) {
+      const { error } = await supabase
+        .from('events')
+        .update(payload)
+        .eq('id', editingEventId);
+
+      if (error) {
+        setMessage(`Error updating event: ${error.message}`);
+      } else {
+        setMessage('✅ Event updated!');
+        setEditingEventId(null);
+        window.location.reload();
+      }
+    } else {
+      const { error } = await supabase.from('events').insert(payload);
+      if (error) {
+        setMessage(`Error creating event: ${error.message}`);
+      } else {
+        setMessage('✅ Event created!');
+        window.location.reload();
+      }
+    }
   };
-
-  // If a new image was uploaded, add it to the payload
-  if (imageUrl) {
-    payload.image_url = imageUrl;
-  } else if (editingEventId) {
-    // Use existing image_url if no new one was uploaded
-    const existingEvent = events.find(e => e.id === editingEventId);
-    if (existingEvent?.image_url) {
-      payload.image_url = existingEvent.image_url;
-    }
-  }
-
-  // Update or Insert
-  if (editingEventId) {
-    const { error } = await supabase
-      .from('events')
-      .update(payload)
-      .eq('id', editingEventId);
-
-    if (error) {
-      setMessage(`Error updating event: ${error.message}`);
-    } else {
-      setMessage('✅ Event updated!');
-      setEditingEventId(null);
-      window.location.reload();
-    }
-  } else {
-    const { error } = await supabase.from('events').insert(payload);
-    if (error) {
-      setMessage(`Error creating event: ${error.message}`);
-    } else {
-      setMessage('✅ Event created!');
-      window.location.reload();
-    }
-  }
-};
-
 
   useEffect(() => {
     const fetchEvents = async () => {
@@ -156,22 +227,79 @@ export default function AdminDashboard() {
       .select('*', { count: 'exact', head: true });
     setEventsCount(eventCount ?? 0);
 
-    const { data: salesData } = await supabase
+    const { data: salesData, error: salesError } = await supabase
       .from('ticket_sales')
       .select('amount');
-    const totalSales = salesData?.reduce((acc, sale) => acc + sale.amount, 0) ?? 0;
-    setSales(totalSales);
+
+    if (salesError) {
+      console.error('❌ Error fetching sales:', salesError.message);
+      setSales(0);
+    } else {
+      const totalSales = salesData?.reduce((acc, sale) => acc + (sale.amount || 0), 0) ?? 0;
+      setSales(totalSales);
+    }
   };
 
   return (
-    <div className="admin-dashboard" style={{ width: '100%', height: '100%', textAlign: 'center' }}>
+    <div className="admin-dashboard" style={{ width: '100%', textAlign: 'center' }}>
       <h2>Admin Dashboard</h2>
 
       <div className="dashboard-cards">
         <div className="card"><h3>Active Users (30d)</h3><p>{activeUsers}</p></div>
         <div className="card"><h3>Total Events</h3><p>{eventsCount}</p></div>
-        <div className="card"><h3>Total Sales</h3><p>Ksh.{sales}</p></div>
+        <div className="card"><h3>Total Sales</h3>
+          <p>Ksh.{sales}</p>
+          <button className="admin-btn small" onClick={() => {
+            fetchSalesSummary();
+            setShowSalesPopup(true);
+          }}>📊 View Sales Insights</button>
+        </div>
       </div>
+
+      {showSalesPopup && (
+        <div className="popup-overlay">
+          <div className="popup-content">
+            <h3>📊 Sales Insights</h3>
+            <div className="chart-container">
+      <h3>📊 Ticket Sales Chart</h3>
+      <ResponsiveContainer width="100%" height={400}>
+        <BarChart data={chartData} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
+          <CartesianGrid strokeDasharray="3 3" />
+          <XAxis dataKey="title" interval={0} angle={-45} textAnchor="end" height={100} />
+          <YAxis />
+          <Tooltip />
+          <Legend />
+          <Bar dataKey="bookings" fill="#8884d8" name="Bookings" />
+          <Bar dataKey="revenue" fill="#82ca9d" name="Revenue (Ksh)" />
+        </BarChart>
+      </ResponsiveContainer>
+    </div>
+            {salesSummary.length === 0 ? (
+              <p>No ticket sales yet.</p>
+            ) : (
+              <table className="sales-table">
+                <thead>
+                  <tr>
+                    <th>Event</th>
+                    <th>Bookings</th>
+                    <th>Total Revenue (Ksh)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {salesSummary.map((s, idx) => (
+                    <tr key={idx}>
+                      <td>{s.title}</td>
+                      <td>{s.count}</td>
+                      <td>Ksh. {s.revenue.toFixed(2)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+            <button className="admin-btn cancel" onClick={() => setShowSalesPopup(false)}>Close</button>
+          </div>
+        </div>
+      )}
 
       <div className="dashboard-actions">
         <button className="admin-btn" onClick={() => setShowCreateEvent(!showCreateEvent)}>
@@ -215,17 +343,14 @@ export default function AdminDashboard() {
                 <label>Event Image</label>
                 <input type="file" accept="image/*" onChange={(e) => setImageFile(e.target.files[0])} />
               </div>
-
               <button type="submit" className="admin-btn">
                 {editingEventId ? 'Update Event' : 'Create Event'}
               </button>
-
               {editingEventId && (
                 <button type="button" className="admin-btn cancel" onClick={cancelEdit}>
                   Cancel Edit
                 </button>
               )}
-
               {message && <p className="message">{message}</p>}
             </form>
           </div>

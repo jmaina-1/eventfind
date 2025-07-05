@@ -66,7 +66,7 @@ export default function EventGrid() {
         {filteredEvents.length > 0 ? (
           filteredEvents.map((item) => (
             <Link to={`/event/${item.id}`} key={item.id} className="event-card-link">
-              <div className="event-card">
+              <div className="eventcard">
                 <img
                   src={item.image_url || "https://via.placeholder.com/300x200"}
                   alt={item.tittle}

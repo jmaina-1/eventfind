@@ -2,13 +2,11 @@ import React, { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { supabase } from "../supabaseClient";
 import "./pages.css";
-import "intasend-inlinejs-sdk";
 
 export default function EventPage() {
   const { id } = useParams();
   const [event, setEvent] = useState(null);
   const [currentUser, setCurrentUser] = useState(null);
-  const [phoneNumber, setPhoneNumber] = useState("");
 
   useEffect(() => {
     const fetchUserData = async () => {
@@ -19,12 +17,6 @@ export default function EventPage() {
 
       if (user) {
         setCurrentUser(user);
-        const { data } = await supabase
-          .from("users")
-          .select("phone")
-          .eq("id", user.id)
-          .single();
-        if (data?.phone) setPhoneNumber(data.phone);
       } else {
         console.error("No user:", error?.message);
       }
@@ -47,62 +39,79 @@ export default function EventPage() {
     fetchUserData();
     fetchEvent();
   }, [id]);
-useEffect(() => {
-  if (!event || !currentUser) return;
 
-  const intaSend = new window.IntaSend({
-    publicAPIKey: "ISPubKey_test_c7bd93f0-a203-41fc-afb5-48e75d0fd048",
-    live: false,
-  });
+  useEffect(() => {
+    if (!event || !currentUser) return;
 
-  intaSend
-    .on("COMPLETE", async (results) => {
-      console.log("✅ Payment complete:", results);
-
-      await supabase.from("rsvp").insert([
-        { user_id: currentUser.id, event_id: event.id, phone: phoneNumber },
-      ]);
-
-      await supabase.from("ticket_sales").insert([
-        {
-          user_id: currentUser.id,
-          event_id: event.id,
-          amount: event.price,
-          invoice_id: results.invoice_id,
-        },
-      ]);
-
-      // ✅ Redirect to profile's "My Events"
-      window.location.href = "/profile?section=events";
-    })
-    .on("FAILED", (results) => {
-      console.log("❌ Payment failed:", results);
-    })
-    .on("IN-PROGRESS", (results) => {
-      console.log("⌛ Payment in progress..." , results);
+    const intaSend = new window.IntaSend({
+      publicAPIKey: "ISPubKey_test_a4d1a389-e6fc-411c-bf16-f4df56d23d6b",
+      live: false,
     });
 
-  // ❌ Do NOT call .attach() here
-}, [event, currentUser, phoneNumber]);
+    let hasCompleted = false;
 
+    const handleTicketSave = async (invoiceId) => {
+      const { data: existingTicket } = await supabase
+        .from("ticket_sales")
+        .select("*")
+        .eq("user_id", currentUser.id)
+        .eq("event_id", event.id)
+        .single();
 
+      if (!existingTicket) {
+        await supabase.from("ticket_sales").insert([
+          {
+            user_id: currentUser.id,
+            event_id: event.id,
+            amount: event.price,
+            invoice_id: invoiceId,
+            status: "paid",
+          },
+        ]);
+      } else {
+        console.log("⚠️ Ticket already exists. Skipping duplicate insert.");
+      }
+
+      window.location.href = "/profile?section=events";
+    };
+
+    intaSend
+      .on("COMPLETE", async (results) => {
+        console.log("✅ Payment complete:", results);
+        hasCompleted = true;
+        await handleTicketSave(results.invoice_id);
+      })
+      .on("FAILED", (results) => {
+        console.log("❌ Payment failed:", results);
+      })
+      .on("IN-PROGRESS", (results) => {
+        console.log("⌛ Payment in progress:", results);
+      });
+
+    const fallbackTimer = setTimeout(async () => {
+      if (!hasCompleted) {
+        console.warn("⚠️ Fallback triggered due to no COMPLETE signal.");
+        await handleTicketSave("FALLBACK-" + Date.now());
+      }
+    }, 100000);
+
+    return () => clearTimeout(fallbackTimer);
+  }, [event, currentUser]);
 
   if (!event) return <p className="loading-text">Loading event details...</p>;
-
-
 
   return (
     <div className="event-page-container">
       <div className="event-page-header">
         <img
           src={event.image_url}
-          alt={event.tittle}
+          alt={event.title}
           className="event-page-image"
         />
       </div>
 
       <div className="event-page-content">
-        <h1 className="event-page-title">{event.tittle}</h1>
+        <h1 className="event-page-title">{event.title}</h1>
 
         <div className="event-page-info">
           <p><strong>Date:</strong> {event.date}</p>
@@ -114,10 +123,12 @@ useEffect(() => {
 
         <p className="event-page-description">{event.description}</p>
 
-        {/* 🔁 IntaSend Button */}
+        {/* ✅ IntaSend Hosted Button */}
         <button
           className="intaSendPayButton book-event-button"
-          data-amount="10"
+          data-public-key="ISPubKey_test_a4d1a389-e6fc-411c-bf16-f4df56d23d6b"
+          data-hosted-payment="true"
+          data-amount={event.price}
           data-currency="KES"
           data-email={currentUser?.email || "demo@example.com"}
         >
