@@ -1,4 +1,3 @@
-// File: src/components/Footer.jsx
 import React from "react";
 import "./components.css"; 
 
@@ -8,7 +7,13 @@ export default function Footer() {
       <div className="footer-logo">
         event<span className="orange">find</span>
       </div>
-      <p className="footer-text">© 2025 Event Find | Privacy | Terms & Services</p>
+
+      <div className="footer-links">
+        <a href="#">Privacy Policy</a>|
+        <a href="#">Terms of Service</a>|
+        <a href="#">Help</a>
+      </div>
+      <p className="footer-text">© 2025 Event Find. All rights reserved.</p>
     </footer>
   );
 }

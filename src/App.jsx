@@ -38,7 +38,7 @@ function App() {
             />
             <Route
               path="/event/:id"
-              element={<Events />}/>   
+              element={<Events />} />
           </Routes>
         </div>
         <Footer />

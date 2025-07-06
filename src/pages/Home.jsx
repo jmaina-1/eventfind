@@ -10,7 +10,7 @@ export default function Home() {
     
         <section className="section">
         <h2 className="section-title">EVENTS</h2>
-        <EventGrid type="events" />
+        <div id="events"><EventGrid /></div>
         </section>
       </div>
     );

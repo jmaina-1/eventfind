@@ -31,7 +31,7 @@ export default function AdminDashboard() {
   const [message, setMessage] = useState('');
   const [price, setPrice] = useState(0);
   const [time, setTime] = useState('');
-    const [chartData, setChartData] = useState([]);
+  const [chartData, setChartData] = useState([]);
 
   const fetchSalesData = async () => {
     const { data: salesData, error: salesError } = await supabase
@@ -261,19 +261,19 @@ export default function AdminDashboard() {
           <div className="popup-content">
             <h3>📊 Sales Insights</h3>
             <div className="chart-container">
-      <h3>📊 Ticket Sales Chart</h3>
-      <ResponsiveContainer width="100%" height={400}>
-        <BarChart data={chartData} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
-          <CartesianGrid strokeDasharray="3 3" />
-          <XAxis dataKey="title" interval={0} angle={-45} textAnchor="end" height={100} />
-          <YAxis />
-          <Tooltip />
-          <Legend />
-          <Bar dataKey="bookings" fill="#8884d8" name="Bookings" />
-          <Bar dataKey="revenue" fill="#82ca9d" name="Revenue (Ksh)" />
-        </BarChart>
-      </ResponsiveContainer>
-    </div>
+              <h3>📊 Ticket Sales Chart</h3>
+              <ResponsiveContainer width="100%" height={400}>
+                <BarChart data={chartData} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
+                  <CartesianGrid strokeDasharray="3 3" />
+                  <XAxis dataKey="title" interval={0} angle={-45} textAnchor="end" height={100} />
+                  <YAxis />
+                  <Tooltip />
+                  <Legend />
+                  <Bar dataKey="bookings" fill="#8884d8" name="Bookings" />
+                  <Bar dataKey="revenue" fill="#82ca9d" name="Revenue (Ksh)" />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
             {salesSummary.length === 0 ? (
               <p>No ticket sales yet.</p>
             ) : (
@@ -293,6 +293,11 @@ export default function AdminDashboard() {
                       <td>Ksh. {s.revenue.toFixed(2)}</td>
                     </tr>
                   ))}
+                  <tr className="total-summary-row">
+                    <td colSpan="2"><strong>Total Sales</strong></td>
+                    <td><strong>Ksh.{sales.toFixed(2)}</strong></td>
+                  </tr>
+
                 </tbody>
               </table>
             )}

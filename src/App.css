@@ -1,4 +1,3 @@
-/* File: src/App.css */
 .app {
   font-family: sans-serif;
   background-color: #fff8f0;
@@ -13,7 +12,9 @@
   font-weight: 900;
   margin-bottom: 1.5rem;
 }
-body, html {
+
+body,
+html {
   height: 100%;
   margin: 0;
   padding: 0;
@@ -26,7 +27,7 @@ body, html {
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  overflow: hidden; /* Prevent scrollbars unless needed */
+  overflow: hidden;
   padding: 1rem;
   box-sizing: border-box;
 }
@@ -104,8 +105,9 @@ body, html {
   transform: rotate(45deg);
 }
 
-/* Make body and root fill screen */
-html, body, #root {
+html,
+body,
+#root {
   height: 100%;
   margin: 0;
 }

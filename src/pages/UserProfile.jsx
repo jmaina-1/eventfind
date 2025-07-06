@@ -119,10 +119,10 @@ const UserProfile = () => {
             <div className={`sidebar-link${activeSection === "profile" ? " active" : ""}`} onClick={() => setActiveSection("profile")}>👤 Profile</div>
             <div className={`sidebar-link${activeSection === "events" ? " active" : ""}`} onClick={() => setActiveSection("events")}>🎫 Events</div>
             <div className={`sidebar-link${activeSection === "billing" ? " active" : ""}`} onClick={() => setActiveSection("billing")}>💳 Billing</div>
+            <div className="sidebar-footer">
+              <button className="logout-btn" onClick={handleLogout}>Log Out ↩</button>
+            </div>
           </nav>
-        </div>
-        <div className="sidebar-footer">
-          <button className="logout-btn" onClick={handleLogout}>Log Out ↩</button>
         </div>
       </aside>
 

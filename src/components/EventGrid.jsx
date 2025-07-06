@@ -8,6 +8,8 @@ export default function EventGrid() {
   const [filteredEvents, setFilteredEvents] = useState([]);
   const [categories, setCategories] = useState([]);
   const [selectedCategory, setSelectedCategory] = useState("All");
+  const [sortBy, setSortBy] = useState("latest");
+  const [searchQuery, setSearchQuery] = useState("");
 
   useEffect(() => {
     const fetchEvents = async () => {
@@ -19,9 +21,8 @@ export default function EventGrid() {
         console.error("Error fetching events:", error.message);
       } else {
         setEvents(data);
-        setFilteredEvents(data); // default: all events
+        setFilteredEvents(data);
 
-        // extract unique categories
         const uniqueCategories = [...new Set(data.map((event) => event.category))];
         setCategories(uniqueCategories);
       }
@@ -30,39 +31,62 @@ export default function EventGrid() {
     fetchEvents();
   }, []);
 
-  const handleCategoryChange = (category) => {
-    setSelectedCategory(category);
+  // Filter, sort, and search
+  useEffect(() => {
+    let filtered = [...events];
 
-    if (category === "All") {
-      setFilteredEvents(events);
-    } else {
-      setFilteredEvents(events.filter((event) => event.category === category));
+    if (selectedCategory !== "All") {
+      filtered = filtered.filter((event) => event.category === selectedCategory);
     }
-  };
+    if (searchQuery.trim() !== "") {
+      const lowerQuery = searchQuery.toLowerCase();
+      filtered = filtered.filter(
+        (event) =>
+          event.tittle.toLowerCase().includes(lowerQuery) ||
+          event.location.toLowerCase().includes(lowerQuery) ||
+          event.description.toLowerCase().includes(lowerQuery)
+      );
+    }
+
+    if (sortBy === "latest") {
+      filtered.sort((a, b) => new Date(b.date) - new Date(a.date));
+    } else if (sortBy === "price-low") {
+      filtered.sort((a, b) => a.price - b.price);
+    } else if (sortBy === "price-high") {
+      filtered.sort((a, b) => b.price - a.price);
+    }
+
+    setFilteredEvents(filtered);
+  }, [events, selectedCategory, searchQuery, sortBy]);
 
   return (
     <div className="event-grid-wrapper">
-      {/* Category Filter */}
-      <div className="category-toggle-container">
-        <button
-          className={`category-toggle-button ${selectedCategory === "All" ? "active" : ""}`}
-          onClick={() => handleCategoryChange("All")}
-        >
-          All
-        </button>
-        {categories.map((cat) => (
-          <button
-            key={cat}
-            className={`category-toggle-button ${selectedCategory === cat ? "active" : ""}`}
-            onClick={() => handleCategoryChange(cat)}
-          >
-            {cat}
-          </button>
-        ))}
-      </div>
 
-      {/* Event Cards */}
-      <div style={{ width: '100%', height: '100%', textAlign: 'center' }} className="grid">
+      <section className="event-filters">
+        <div className="event-filters-inner">
+          <div className="filter-block">
+            <label htmlFor="category">Category</label>
+            <select id="category" value={selectedCategory} onChange={(e) => setSelectedCategory(e.target.value)}>
+              <option value="All">All</option>
+              {categories.map((cat) => (
+                <option key={cat} value={cat}>{cat}</option>
+              ))}
+            </select>
+          </div>
+
+          <div className="filter-block">
+            <label htmlFor="sort">Sort By</label>
+            <select id="sort" value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
+              <option value="latest">Latest</option>
+              <option value="price-low">Price: Low to High</option>
+              <option value="price-high">Price: High to Low</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+
+      <div className="grid">
         {filteredEvents.length > 0 ? (
           filteredEvents.map((item) => (
             <Link to={`/event/${item.id}`} key={item.id} className="event-card-link">
@@ -71,7 +95,6 @@ export default function EventGrid() {
                   src={item.image_url || "https://via.placeholder.com/300x200"}
                   alt={item.tittle}
                   className="event-image"
-                  loading="lazy"
                 />
                 <div className="event-details">
                   <h3 className="event-title">{item.tittle}</h3>
@@ -84,7 +107,7 @@ export default function EventGrid() {
             </Link>
           ))
         ) : (
-          <p>No events found for this category.</p>
+          <p>No events found.</p>
         )}
       </div>
     </div>

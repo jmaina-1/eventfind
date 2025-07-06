@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { supabase } from '../supabaseClient';
 
 const AdminRoute = ({ children }) => {
-  const [authorized, setAuthorized] = useState(null); // null = loading
+  const [authorized, setAuthorized] = useState(null);
   const navigate = useNavigate();
 
   useEffect(() => {

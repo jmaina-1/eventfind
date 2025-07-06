@@ -1,4 +1,3 @@
-// src/components/Navbar.jsx
 import React, { useEffect, useState, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { supabase } from '../supabaseClient';
@@ -10,7 +9,6 @@ export default function Navbar() {
   const navigate = useNavigate();
   const dropdownRef = useRef(null);
 
-  // Fetch user and listen for auth state changes
   useEffect(() => {
     const getUser = async () => {
       const { data: { user } } = await supabase.auth.getUser();
@@ -25,7 +23,6 @@ export default function Navbar() {
     return () => listener?.subscription.unsubscribe();
   }, []);
 
-  // Close dropdown if clicking outside
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
@@ -42,7 +39,6 @@ export default function Navbar() {
     navigate('/');
   };
 
-  // Get the first letter of the user's full name from the users table
   const [userFullName, setUserFullName] = useState('');
 
   useEffect(() => {
