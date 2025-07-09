@@ -63,9 +63,73 @@ export default function AdminDashboard() {
     setChartData(summaryList);
   };
 
+  const fetchSalesSummary = async () => {
+    const { data: salesData, error: salesError } = await supabase
+      .from('ticket_sales')
+      .select('event_id, amount');
+
+    const { data: eventData, error: eventError } = await supabase
+      .from('events')
+      .select('id, tittle, price');
+
+    if (salesError || eventError) {
+      console.error("Error fetching sales insights");
+      return;
+    }
+
+    const summaryMap = {};
+
+    for (let sale of salesData) {
+      const id = sale.event_id;
+      if (!summaryMap[id]) {
+        const ev = eventData.find(e => e.id === id);
+        summaryMap[id] = {
+          title: ev?.tittle || "Unknown Event",
+          price: ev?.price || 0,
+          count: 0,
+          revenue: 0,
+        };
+      }
+      summaryMap[id].count += 1;
+      summaryMap[id].revenue += sale.amount;
+    }
+
+    setSalesSummary(Object.values(summaryMap));
+  };
+
   useEffect(() => {
     fetchSalesData();
+    fetchStats();
+    const fetchEvents = async () => {
+      const { data, error } = await supabase.from('events').select('*');
+      if (!error) setEvents(data);
+    };
+    fetchEvents();
   }, []);
+
+  const fetchStats = async () => {
+    const { count: userCount } = await supabase
+      .from('users')
+      .select('*', { count: 'exact', head: true });
+    setActiveUsers(userCount ?? 0);
+
+    const { count: eventCount } = await supabase
+      .from('events')
+      .select('*', { count: 'exact', head: true });
+    setEventsCount(eventCount ?? 0);
+
+    const { data: salesData, error: salesError } = await supabase
+      .from('ticket_sales')
+      .select('amount');
+
+    if (salesError) {
+      console.error('❌ Error fetching sales:', salesError.message);
+      setSales(0);
+    } else {
+      const totalSales = salesData?.reduce((acc, sale) => acc + (sale.amount || 0), 0) ?? 0;
+      setSales(totalSales);
+    }
+  };
 
   const startEdit = (event) => {
     setEditingEventId(event.id);
@@ -93,39 +157,6 @@ export default function AdminDashboard() {
     setImageFile(null);
     setMessage('');
     setShowCreateEvent(false);
-  };
-
-  const fetchSalesSummary = async () => {
-    const { data: salesData, error: salesError } = await supabase
-      .from('ticket_sales')
-      .select('event_id, amount');
-
-    const { data: eventData, error: eventError } = await supabase
-      .from('events')
-      .select('id, tittle');
-
-    if (salesError || eventError) {
-      console.error("Error fetching sales insights");
-      return;
-    }
-
-    const summaryMap = {};
-
-    for (let sale of salesData) {
-      const id = sale.event_id;
-      if (!summaryMap[id]) {
-        const ev = eventData.find(e => e.id === id);
-        summaryMap[id] = {
-          title: ev?.tittle || "Unknown Event",
-          count: 0,
-          revenue: 0,
-        };
-      }
-      summaryMap[id].count += 1;
-      summaryMap[id].revenue += sale.amount;
-    }
-
-    setSalesSummary(Object.values(summaryMap));
   };
 
   const deleteEvent = async (id) => {
@@ -204,42 +235,6 @@ export default function AdminDashboard() {
     }
   };
 
-  useEffect(() => {
-    const fetchEvents = async () => {
-      const { data, error } = await supabase.from('events').select('*');
-      if (!error) setEvents(data);
-    };
-    fetchEvents();
-  }, []);
-
-  useEffect(() => {
-    fetchStats();
-  }, []);
-
-  const fetchStats = async () => {
-    const { count: userCount } = await supabase
-      .from('users')
-      .select('*', { count: 'exact', head: true });
-    setActiveUsers(userCount ?? 0);
-
-    const { count: eventCount } = await supabase
-      .from('events')
-      .select('*', { count: 'exact', head: true });
-    setEventsCount(eventCount ?? 0);
-
-    const { data: salesData, error: salesError } = await supabase
-      .from('ticket_sales')
-      .select('amount');
-
-    if (salesError) {
-      console.error('❌ Error fetching sales:', salesError.message);
-      setSales(0);
-    } else {
-      const totalSales = salesData?.reduce((acc, sale) => acc + (sale.amount || 0), 0) ?? 0;
-      setSales(totalSales);
-    }
-  };
-
   return (
     <div className="admin-dashboard" style={{ width: '100%', textAlign: 'center' }}>
       <h2>Admin Dashboard</h2>
@@ -247,7 +242,8 @@ export default function AdminDashboard() {
       <div className="dashboard-cards">
         <div className="card"><h3>Active Users (30d)</h3><p>{activeUsers}</p></div>
         <div className="card"><h3>Total Events</h3><p>{eventsCount}</p></div>
-        <div className="card"><h3>Total Sales</h3>
+        <div className="card">
+          <h3>Total Sales</h3>
           <p>Ksh.{sales}</p>
           <button className="admin-btn small" onClick={() => {
             fetchSalesSummary();
@@ -261,7 +257,6 @@ export default function AdminDashboard() {
           <div className="popup-content">
             <h3>📊 Sales Insights</h3>
             <div className="chart-container">
-              <h3>📊 Ticket Sales Chart</h3>
               <ResponsiveContainer width="100%" height={400}>
                 <BarChart data={chartData} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
                   <CartesianGrid strokeDasharray="3 3" />
@@ -281,6 +276,7 @@ export default function AdminDashboard() {
                 <thead>
                   <tr>
                     <th>Event</th>
+                    <th>Price</th>
                     <th>Bookings</th>
                     <th>Total Revenue (Ksh)</th>
                   </tr>
@@ -289,15 +285,16 @@ export default function AdminDashboard() {
                   {salesSummary.map((s, idx) => (
                     <tr key={idx}>
                       <td>{s.title}</td>
+                      <td>Ksh. {s.price.toFixed(2)}</td>
                       <td>{s.count}</td>
                       <td>Ksh. {s.revenue.toFixed(2)}</td>
                     </tr>
                   ))}
                   <tr className="total-summary-row">
                     <td colSpan="2"><strong>Total Sales</strong></td>
+                    <td><strong>{salesSummary.reduce((acc, s) => acc + s.count, 0)}</strong></td>
                     <td><strong>Ksh.{sales.toFixed(2)}</strong></td>
                   </tr>
-
                 </tbody>
               </table>
             )}
@@ -306,6 +303,7 @@ export default function AdminDashboard() {
         </div>
       )}
 
+      {/* Create / Edit Event */}
       <div className="dashboard-actions">
         <button className="admin-btn" onClick={() => setShowCreateEvent(!showCreateEvent)}>
           {showCreateEvent ? '− Hide Create Event' : '+ Create Event'}
@@ -362,6 +360,7 @@ export default function AdminDashboard() {
         )}
       </div>
 
+      {/* Events List */}
       <div className="admin-events">
         <h3>Manage Events</h3>
         <table className="event-table">

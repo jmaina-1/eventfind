@@ -113,7 +113,7 @@ export default function EventPage() {
         console.warn("⚠️ Fallback triggered due to no COMPLETE signal.");
         await handleTicketSave(invoiceId || "FALLBACK-" + crypto.randomUUID());
       }
-    }, 100000);
+    }, 60000);
 
     return () => clearTimeout(fallbackTimer);
   }, [event, currentUser, paymentStarted, hasCompleted]);
