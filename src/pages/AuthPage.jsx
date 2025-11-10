@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../supabaseClient';
 import './pages.css';
@@ -27,6 +27,7 @@ const AuthPage = () => {
     setPasswordError('');
   };
 
+  // Handle user registration
   const handleRegister = async (e) => {
     e.preventDefault();
     setPasswordError('');
@@ -55,11 +56,10 @@ const AuthPage = () => {
       '✅ Registration successful! Please check your email to verify your account before logging in.'
     );
 
-    setTimeout(() => {
-      window.location.reload();
-    }, 5000);
+    setTimeout(() => window.location.reload(), 5000);
   };
 
+  // Handle user login
   const handleLogin = async (e) => {
     e.preventDefault();
     setAuthMessage('');
@@ -77,6 +77,7 @@ const AuthPage = () => {
     const user = data.user;
     if (!user) return;
 
+    // Check if user profile exists
     const { data: existingProfile } = await supabase
       .from('users')
       .select('*')
@@ -86,18 +87,16 @@ const AuthPage = () => {
     let role = 'user';
 
     if (!existingProfile) {
-      const fullName = localStorage.getItem('pendingFullName');
-      const phone = localStorage.getItem('pendingPhone');
+      const fullNamePending = localStorage.getItem('pendingFullName');
+      const phonePending = localStorage.getItem('pendingPhone');
 
-      const { error: insertError } = await supabase.from('users').insert([
-        {
-          id: user.id,
-          full_name: fullName,
-          email: user.email,
-          phone,
-          role: 'user',
-        },
-      ]);
+      const { error: insertError } = await supabase.from('users').insert([{
+        id: user.id,
+        full_name: fullNamePending,
+        email: user.email,
+        phone: phonePending,
+        role: 'user',
+      }]);
 
       if (insertError) {
         setAuthMessage(`⚠️ Logged in, but failed to save profile: ${insertError.message}`);
@@ -110,23 +109,19 @@ const AuthPage = () => {
     navigate(role === 'admin' ? '/admin' : '/');
   };
 
+  // Check URL for email confirmation or existing session
   useEffect(() => {
     const url = new URL(window.location.href);
     const type = url.searchParams.get('type');
     const accessToken = url.searchParams.get('access_token');
 
     if (type === 'signup' && accessToken) {
-
       window.history.replaceState({}, document.title, '/login');
       setAuthMessage('✅ Email confirmed! You can now log in.');
-      return;
     }
 
-
     supabase.auth.getSession().then(({ data: { session } }) => {
-      if (session) {
-        navigate('/');
-      }
+      if (session) navigate('/');
     });
   }, [navigate]);
 
@@ -217,7 +212,6 @@ const AuthPage = () => {
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
               />
-
               {passwordError && <p className="error-msg">{passwordError}</p>}
               {authMessage && <p className="error-msg">{authMessage}</p>}
               <label className="checkbox">

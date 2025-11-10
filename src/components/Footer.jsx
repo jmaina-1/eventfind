@@ -1,5 +1,6 @@
-import React from "react";
-import "./components.css"; 
+import React from 'react';
+import { Link } from 'react-router-dom';
+import './components.css';
 
 export default function Footer() {
   return (
@@ -9,10 +10,11 @@ export default function Footer() {
       </div>
 
       <div className="footer-links">
-        <a href="/Privacy Policy">Privacy Policy</a>|
-        <a href="/Terms of Service">Terms of Service</a>|
-        <a href="/help">Help</a>
+        <Link to="/privacy-policy">Privacy Policy</Link> | 
+        <Link to="/terms-of-service">Terms of Service</Link> | 
+        <Link to="/help">Help</Link>
       </div>
+
       <p className="footer-text">© 2025 Event Find. All rights reserved.</p>
     </footer>
   );

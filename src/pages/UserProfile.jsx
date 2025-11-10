@@ -6,15 +6,15 @@ import QRCode from 'qrcode';
 import './pages.css';
 
 const UserProfile = () => {
-  const [setUser] = useState(null);
   const [userData, setUserData] = useState(null);
   const [bookedEvents, setBookedEvents] = useState([]);
   const navigate = useNavigate();
   const location = useLocation();
   const queryParams = new URLSearchParams(location.search);
-  const sectionParam = queryParams.get("section");
-  const [activeSection, setActiveSection] = useState(sectionParam || "profile");
+  const sectionParam = queryParams.get('section');
+  const [activeSection, setActiveSection] = useState(sectionParam || 'profile');
 
+  // Fetch user profile
   useEffect(() => {
     const fetchProfile = async () => {
       const { data: { session }, error: sessionError } = await supabase.auth.getSession();
@@ -29,17 +29,17 @@ const UserProfile = () => {
     fetchProfile();
   }, [navigate]);
 
+  // Fetch booked events
   useEffect(() => {
     if (!userData) return;
     const fetchBookedEvents = async () => {
       const { data, error } = await supabase
-        .from("ticket_sales")
-        .select("*, events(*)")
-        .eq("user_id", userData.id);
+        .from('ticket_sales')
+        .select('*, events(*)')
+        .eq('user_id', userData.id);
 
-      if (error) {
-        console.error("Error fetching booked events:", error.message);
-      } else {
+      if (error) console.error('Error fetching booked events:', error.message);
+      else {
         const cleanedData = data
           .filter(row => row.events)
           .map(row => ({ ...row.events, invoice_id: row.invoice_id }));
@@ -51,7 +51,6 @@ const UserProfile = () => {
 
   const handleLogout = async () => {
     await supabase.auth.signOut();
-    setUser(null);
     navigate('/');
   };
 
@@ -68,7 +67,7 @@ const UserProfile = () => {
 
     const titleText = event.tittle ? event.tittle.toUpperCase() : 'EVENT';
     doc.setFontSize(20);
-    doc.setFont("helvetica", "bold");
+    doc.setFont('helvetica', 'bold');
     doc.text(titleText, 20, 25);
 
     doc.setLineWidth(0.3);
@@ -76,16 +75,16 @@ const UserProfile = () => {
     doc.line(20, 28, 190, 28);
 
     doc.setFontSize(12);
-    doc.setFont("helvetica", "normal");
-    doc.text(`Date:`, 20, 40);
+    doc.setFont('helvetica', 'normal');
+    doc.text('Date:', 20, 40);
     doc.text(event.date || '', 50, 40);
-    doc.text(`Location:`, 20, 48);
+    doc.text('Location:', 20, 48);
     doc.text(event.location || '', 50, 48);
-    doc.text(`Attendee:`, 20, 56);
+    doc.text('Attendee:', 20, 56);
     doc.text(userData.full_name || '', 50, 56);
-    doc.text(`Invoice ID:`, 20, 64);
+    doc.text('Invoice ID:', 20, 64);
     doc.text(event.invoice_id || '—', 50, 64);
-    doc.text(`Amount Paid:`, 20, 72);
+    doc.text('Amount Paid:', 20, 72);
     doc.text(`Ksh ${event.price}`, 50, 72);
 
     doc.setLineWidth(0.1);
@@ -98,12 +97,12 @@ const UserProfile = () => {
       const qrDataUrl = await QRCode.toDataURL(qrText);
       doc.addImage(qrDataUrl, 'PNG', 155, 30, 40, 40);
     } catch (err) {
-      console.error("Error generating QR code:", err);
+      console.error('Error generating QR code:', err);
     }
 
     doc.setFontSize(10);
-    doc.setFont("helvetica", "italic");
-    doc.text("Please present this ticket at the entrance.", 20, 85);
+    doc.setFont('helvetica', 'italic');
+    doc.text('Please present this ticket at the entrance.', 20, 85);
 
     doc.save(`${titleText}-ticket.pdf`);
   };
@@ -116,9 +115,9 @@ const UserProfile = () => {
         <div>
           <div className="user-name">{userData.full_name}</div>
           <nav className="sidebar-menu">
-            <div className={`sidebar-link${activeSection === "profile" ? " active" : ""}`} onClick={() => setActiveSection("profile")}>👤 Profile</div>
-            <div className={`sidebar-link${activeSection === "events" ? " active" : ""}`} onClick={() => setActiveSection("events")}>🎫 Events</div>
-            <div className={`sidebar-link${activeSection === "billing" ? " active" : ""}`} onClick={() => setActiveSection("billing")}>💳 Billing</div>
+            <div className={`sidebar-link${activeSection === 'profile' ? ' active' : ''}`} onClick={() => setActiveSection('profile')}>👤 Profile</div>
+            <div className={`sidebar-link${activeSection === 'events' ? ' active' : ''}`} onClick={() => setActiveSection('events')}>🎫 Events</div>
+            <div className={`sidebar-link${activeSection === 'billing' ? ' active' : ''}`} onClick={() => setActiveSection('billing')}>💳 Billing</div>
             <div className="sidebar-footer">
               <button className="logout-btn" onClick={handleLogout}>Log Out ↩</button>
             </div>
@@ -127,7 +126,7 @@ const UserProfile = () => {
       </aside>
 
       <main className="profile-content">
-        {activeSection === "profile" && (
+        {activeSection === 'profile' && (
           <>
             <h2>My Profile</h2>
             <form className="profile-form" onSubmit={async (e) => {
@@ -161,7 +160,7 @@ const UserProfile = () => {
           </>
         )}
 
-        {activeSection === "events" && (
+        {activeSection === 'events' && (
           <>
             <h2>My Events</h2>
             {bookedEvents.length === 0 ? (
@@ -170,13 +169,12 @@ const UserProfile = () => {
               <div className="event-cards-container">
                 {bookedEvents.map((event) => (
                   <div key={event.id} className="event-card">
-                    <img src={event.image_url} alt={event.title} className="event-image" />
+                    <img src={event.image_url} alt={event.tittle} className="event-image" />
                     <div className="event-info">
                       <h3>{event.tittle}</h3>
                       <p><strong>Date:</strong> {event.date}</p>
                       <p><strong>Location:</strong> {event.location}</p>
                       <Link to={`/event/${event.id}`} className="event-link">View Event</Link>
-                      <p></p>
                       <button onClick={() => handleDownloadTicket(event)} className="btn download-btn">🎟️ Download Ticket</button>
                     </div>
                   </div>
@@ -186,7 +184,7 @@ const UserProfile = () => {
           </>
         )}
 
-        {activeSection === "billing" && (
+        {activeSection === 'billing' && (
           <div className="billing-section">
             <h2>Billing & Transactions</h2>
             {bookedEvents.length === 0 ? (
@@ -206,13 +204,13 @@ const UserProfile = () => {
                   </thead>
                   <tbody>
                     {bookedEvents.map((event, index) => (
-                      <tr key={event.id + "-bill"}>
+                      <tr key={event.id + '-bill'}>
                         <td>{index + 1}</td>
                         <td>{event.tittle}</td>
                         <td>{event.date}</td>
                         <td>Ksh {event.price}</td>
                         <td><span className="status-badge paid">Paid</span></td>
-                        <td>{event.invoice_id || "—"}</td>
+                        <td>{event.invoice_id || '—'}</td>
                       </tr>
                     ))}
                   </tbody>

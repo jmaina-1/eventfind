@@ -6,6 +6,7 @@ import './components.css';
 export default function Navbar() {
   const [user, setUser] = useState(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [userFullName, setUserFullName] = useState('');
   const navigate = useNavigate();
   const dropdownRef = useRef(null);
 
@@ -33,31 +34,27 @@ export default function Navbar() {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const handleLogout = async () => {
-    await supabase.auth.signOut();
-    setUser(null);
-    navigate('/');
-  };
-
-  const [userFullName, setUserFullName] = useState('');
-
   useEffect(() => {
     const fetchFullName = async () => {
       if (user) {
-        const { data} = await supabase
+        const { data } = await supabase
           .from('users')
           .select('full_name')
           .eq('id', user.id)
           .single();
-        if (data && data.full_name) {
-          setUserFullName(data.full_name);
-        }
+        if (data?.full_name) setUserFullName(data.full_name);
       } else {
         setUserFullName('');
       }
     };
     fetchFullName();
   }, [user]);
+
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
+    setUser(null);
+    navigate('/');
+  };
 
   return (
     <header className="header">

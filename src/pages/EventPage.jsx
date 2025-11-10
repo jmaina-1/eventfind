@@ -16,16 +16,18 @@ export default function EventPage() {
 
   const invoiceId = `INV-${crypto.randomUUID()}`;
 
+  // Fetch current user
   useEffect(() => {
-    const fetchUserData = async () => {
-      const {
-        data: { user },
-        error,
-      } = await supabase.auth.getUser();
+    const fetchUser = async () => {
+      const { data: { user }, error } = await supabase.auth.getUser();
       if (user) setCurrentUser(user);
       else console.error("No user:", error?.message);
     };
+    fetchUser();
+  }, []);
 
+  // Fetch event details
+  useEffect(() => {
     const fetchEvent = async () => {
       const { data, error } = await supabase
         .from("events")
@@ -35,11 +37,10 @@ export default function EventPage() {
       if (error) console.error("Error fetching event:", error.message);
       else setEvent(data);
     };
-
-    fetchUserData();
     fetchEvent();
   }, [id]);
 
+  // Check if the user already booked
   useEffect(() => {
     const checkIfBooked = async () => {
       if (!currentUser || !event) return;
@@ -58,7 +59,9 @@ export default function EventPage() {
     checkIfBooked();
   }, [currentUser, event]);
 
+  // Save ticket to database
   const handleTicketSave = async (invoice) => {
+    if (!currentUser || !event) return;
     const { data: existingTicket } = await supabase
       .from("ticket_sales")
       .select("*")
@@ -67,25 +70,21 @@ export default function EventPage() {
       .single();
 
     if (!existingTicket) {
-      await supabase.from("ticket_sales").insert([
-        {
-          user_id: currentUser.id,
-          event_id: event.id,
-          amount: event.price,
-          invoice_id: invoice,
-          status: "paid",
-        },
-      ]);
-    } else {
-      console.log("⚠️ Ticket already exists. Skipping duplicate insert.");
+      await supabase.from("ticket_sales").insert([{
+        user_id: currentUser.id,
+        event_id: event.id,
+        amount: event.price,
+        invoice_id: invoice,
+        status: "paid",
+      }]);
     }
 
     window.location.href = "/profile?section=events";
   };
 
+  // IntaSend payment listener
   useEffect(() => {
     if (!event || !currentUser) return;
-
     const intaSend = new window.IntaSend({
       publicAPIKey: "ISPubKey_test_a4d1a389-e6fc-411c-bf16-f4df56d23d6b",
       live: false,
@@ -93,40 +92,30 @@ export default function EventPage() {
 
     intaSend
       .on("COMPLETE", async (results) => {
-        console.log("✅ Payment complete:", results);
         setHasCompleted(true);
         await handleTicketSave(results.invoice_id || invoiceId);
       })
-      .on("FAILED", (results) => {
-        console.log("❌ Payment failed:", results);
-      })
-      .on("IN-PROGRESS", (results) => {
-        console.log("⌛ Payment in progress:", results);
-      });
+      .on("FAILED", (results) => console.log("Payment failed:", results))
+      .on("IN-PROGRESS", (results) => console.log("Payment in progress:", results));
   }, [event, currentUser]);
 
+  // Fallback in case payment signal is missed
   useEffect(() => {
     if (!event || !currentUser || !paymentStarted) return;
-
     const fallbackTimer = setTimeout(async () => {
       if (!hasCompleted) {
-        console.warn("⚠️ Fallback triggered due to no COMPLETE signal.");
-        await handleTicketSave(invoiceId || "FALLBACK-" + crypto.randomUUID());
+        await handleTicketSave(invoiceId);
       }
     }, 60000);
 
     return () => clearTimeout(fallbackTimer);
   }, [event, currentUser, paymentStarted, hasCompleted]);
 
+  // Download PDF ticket
   const handleDownloadTicket = async () => {
     if (!ticket || !currentUser || !event) return;
 
-    const doc = new jsPDF({
-      orientation: "landscape",
-      unit: "mm",
-      format: [210, 99],
-    });
-
+    const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: [210, 99] });
     doc.setDrawColor(0);
     doc.setLineWidth(1);
     doc.rect(10, 10, 190, 79);
