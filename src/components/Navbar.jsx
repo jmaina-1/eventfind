@@ -44,7 +44,7 @@ export default function Navbar() {
   useEffect(() => {
     const fetchFullName = async () => {
       if (user) {
-        const { data, error } = await supabase
+        const { data} = await supabase
           .from('users')
           .select('full_name')
           .eq('id', user.id)

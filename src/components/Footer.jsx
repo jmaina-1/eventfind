@@ -9,9 +9,9 @@ export default function Footer() {
       </div>
 
       <div className="footer-links">
-        <a href="#">Privacy Policy</a>|
-        <a href="#">Terms of Service</a>|
-        <a href="#">Help</a>
+        <a href="/Privacy Policy">Privacy Policy</a>|
+        <a href="/Terms of Service">Terms of Service</a>|
+        <a href="/help">Help</a>
       </div>
       <p className="footer-text">© 2025 Event Find. All rights reserved.</p>
     </footer>

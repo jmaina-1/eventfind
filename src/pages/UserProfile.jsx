@@ -6,7 +6,7 @@ import QRCode from 'qrcode';
 import './pages.css';
 
 const UserProfile = () => {
-  const [user, setUser] = useState(null);
+  const [setUser] = useState(null);
   const [userData, setUserData] = useState(null);
   const [bookedEvents, setBookedEvents] = useState([]);
   const navigate = useNavigate();

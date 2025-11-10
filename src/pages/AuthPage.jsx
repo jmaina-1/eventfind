@@ -77,7 +77,7 @@ const AuthPage = () => {
     const user = data.user;
     if (!user) return;
 
-    const { data: existingProfile, error: checkError } = await supabase
+    const { data: existingProfile } = await supabase
       .from('users')
       .select('*')
       .eq('id', user.id)
