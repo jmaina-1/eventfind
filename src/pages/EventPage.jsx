@@ -90,22 +90,21 @@ export default function EventPage() {
 
   // IntaSend payment listener
   useEffect(() => {
-    if (!event || !currentUser) return;
+  if (!event || !currentUser) return;
 
-    const intaSend = new window.IntaSend({
-      publicAPIKey: "ISPubKey_test_a4d1a389-e6fc-411c-bf16-f4df56d23d6b",
-      live: false,
-    });
+  const intaSend = new window.IntaSend({
+    publicAPIKey: "ISPubKey_test_a4d1a389-e6fc-411c-bf16-f4df56d23d6b",
+    live: false,
+  });
 
-    intaSend
-      .on("COMPLETE", async (results) => {
-        setHasCompleted(true);
-        await handleTicketSave(results.invoice_id || invoiceId);
-      })
-      .on("FAILED", (results) => console.log("Payment failed:", results))
-      .on("IN-PROGRESS", (results) => console.log("Payment in progress:", results));
-
-  }, [event, currentUser, handleTicketSave, invoiceId]);
+  intaSend
+    .on("COMPLETE", async (results) => {
+      setHasCompleted(true);
+      await handleTicketSave(results.invoice_id || invoiceId);
+    })
+    .on("FAILED", (results) => console.log("Payment failed:", results))
+    .on("IN-PROGRESS", (results) => console.log("Payment in progress:", results));
+}, [event, currentUser, handleTicketSave, invoiceId]);
 
   // Download PDF ticket
   const handleDownloadTicket = async () => {
