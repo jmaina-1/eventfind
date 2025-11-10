@@ -100,16 +100,19 @@ export default function EventPage() {
   }, [event, currentUser]);
 
   // Fallback in case payment signal is missed
-  useEffect(() => {
-    if (!event || !currentUser || !paymentStarted) return;
-    const fallbackTimer = setTimeout(async () => {
-      if (!hasCompleted) {
-        await handleTicketSave(invoiceId);
-      }
-    }, 60000);
+useEffect(() => {
+  if (!event || !currentUser) return;
 
-    return () => clearTimeout(fallbackTimer);
-  }, [event, currentUser, paymentStarted, hasCompleted]);
+  const intaSend = new window.IntaSend({ publicAPIKey: "...", live: false });
+
+  intaSend
+    .on("COMPLETE", async (results) => {
+      setHasCompleted(true);
+      await handleTicketSave(results.invoice_id || invoiceId);
+    })
+    // ...
+}, [event, currentUser, handleTicketSave, invoiceId]);
+
 
   // Download PDF ticket
   const handleDownloadTicket = async () => {

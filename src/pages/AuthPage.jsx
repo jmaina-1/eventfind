@@ -42,7 +42,7 @@ const AuthPage = () => {
     localStorage.setItem('pendingPhone', phone);
     localStorage.setItem('pendingEmail', email);
 
-    const { data, error } = await supabase.auth.signUp({
+    const { error } = await supabase.auth.signUp({
       email,
       password: registerPassword,
     });
