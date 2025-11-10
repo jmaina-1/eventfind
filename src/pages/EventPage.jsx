@@ -10,7 +10,7 @@ export default function EventPage() {
   const [event, setEvent] = useState(null);
   const [currentUser, setCurrentUser] = useState(null);
   const [ setPaymentStarted] = useState(false); // fixed
-  const [ setHasCompleted] = useState(false);     // fixed
+  const [  hasCompleted,setHasCompleted] = useState(false);     // fixed
   const [hasBooked, setHasBooked] = useState(false);
   const [ticket, setTicket] = useState(null);
 
@@ -105,7 +105,9 @@ export default function EventPage() {
       .on("FAILED", (results) => console.log("Payment failed:", results))
       .on("IN-PROGRESS", (results) => console.log("Payment in progress:", results));
   }, [event, currentUser, handleTicketSave, invoiceId]); // fixed dependencies
-
+   {
+    hasCompleted && console.log("Payment completed successfully.");
+   }
   // Download PDF ticket
   const handleDownloadTicket = async () => {
     if (!ticket || !currentUser || !event) return;
