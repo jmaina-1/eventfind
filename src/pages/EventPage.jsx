@@ -8,6 +8,7 @@ import "./pages.css";
 export default function EventPage() {
   const { id } = useParams();
   const [event, setEvent] = useState(null);
+  const [currentUser, setCurrentUser] = useState(null);
   const [ setPaymentStarted] = useState(false); // fixed
   const [ setHasCompleted] = useState(false);     // fixed
   const [hasBooked, setHasBooked] = useState(false);
