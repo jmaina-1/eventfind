@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import { useParams, Link } from "react-router-dom";
 import { supabase } from "../supabaseClient";
 import jsPDF from "jspdf";
@@ -9,8 +9,8 @@ export default function EventPage() {
   const { id } = useParams();
   const [event, setEvent] = useState(null);
   const [currentUser, setCurrentUser] = useState(null);
-  const [paymentStarted, setPaymentStarted] = useState(false);
-  const [hasCompleted, setHasCompleted] = useState(false);
+  const [ setPaymentStarted] = useState(false);
+  const [ setHasCompleted] = useState(false);
   const [hasBooked, setHasBooked] = useState(false);
   const [ticket, setTicket] = useState(null);
 
@@ -60,31 +60,38 @@ export default function EventPage() {
   }, [currentUser, event]);
 
   // Save ticket to database
-  const handleTicketSave = async (invoice) => {
-    if (!currentUser || !event) return;
-    const { data: existingTicket } = await supabase
-      .from("ticket_sales")
-      .select("*")
-      .eq("user_id", currentUser.id)
-      .eq("event_id", event.id)
-      .single();
+  const handleTicketSave = useCallback(
+    async (invoice) => {
+      if (!currentUser || !event) return;
 
-    if (!existingTicket) {
-      await supabase.from("ticket_sales").insert([{
-        user_id: currentUser.id,
-        event_id: event.id,
-        amount: event.price,
-        invoice_id: invoice,
-        status: "paid",
-      }]);
-    }
+      const { data: existingTicket } = await supabase
+        .from("ticket_sales")
+        .select("*")
+        .eq("user_id", currentUser.id)
+        .eq("event_id", event.id)
+        .single();
 
-    window.location.href = "/profile?section=events";
-  };
+      if (!existingTicket) {
+        await supabase.from("ticket_sales").insert([
+          {
+            user_id: currentUser.id,
+            event_id: event.id,
+            amount: event.price,
+            invoice_id: invoice,
+            status: "paid",
+          },
+        ]);
+      }
+
+      window.location.href = "/profile?section=events";
+    },
+    [currentUser, event]
+  );
 
   // IntaSend payment listener
   useEffect(() => {
     if (!event || !currentUser) return;
+
     const intaSend = new window.IntaSend({
       publicAPIKey: "ISPubKey_test_a4d1a389-e6fc-411c-bf16-f4df56d23d6b",
       live: false,
@@ -97,22 +104,8 @@ export default function EventPage() {
       })
       .on("FAILED", (results) => console.log("Payment failed:", results))
       .on("IN-PROGRESS", (results) => console.log("Payment in progress:", results));
-  }, [event, currentUser]);
 
-  // Fallback in case payment signal is missed
-useEffect(() => {
-  if (!event || !currentUser) return;
-
-  const intaSend = new window.IntaSend({ publicAPIKey: "...", live: false });
-
-  intaSend
-    .on("COMPLETE", async (results) => {
-      setHasCompleted(true);
-      await handleTicketSave(results.invoice_id || invoiceId);
-    })
-    // ...
-}, [event, currentUser, handleTicketSave, invoiceId]);
-
+  }, [event, currentUser, handleTicketSave, invoiceId]);
 
   // Download PDF ticket
   const handleDownloadTicket = async () => {
