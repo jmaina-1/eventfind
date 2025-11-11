@@ -90,7 +90,7 @@ export default function EventGrid() {
         {filteredEvents.length > 0 ? (
           filteredEvents.map((item) => (
             <Link to={`/event/${item.id}`} key={item.id} className="event-card-link">
-              <div className="eventcard">
+             <div className="events-wrapper"> <div className="eventcard">
                 <img
                   src={item.image_url || "https://via.placeholder.com/300x200"}
                   alt={item.tittle}
@@ -103,6 +103,7 @@ export default function EventGrid() {
                   <p className="event-location">{item.location}</p>
                   <p className="event-price">Ksh.{item.price}</p>
                 </div>
+              </div>
               </div>
             </Link>
           ))

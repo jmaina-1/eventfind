@@ -97,51 +97,91 @@ html {
   text-align: left;
   justify-content: center;
 }
+.events-section {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 25px;
+  padding: 40px;       /* ✅ adds space around the cards */
+}
 
 /* Individual card */
+/* ✅ Page spacing so cards don’t touch the edge */
+.events-container {
+  max-width: 1300px;
+  margin: 0 auto;
+  padding: 40px 20px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 25px;
+}
+
+/* ✅ Card container */
 .eventcard {
-  background: white;
+  background: #fff;
   border-radius: 16px;
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  height: 100%; /* ✅ All cards match in height */
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
   transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
 .eventcard:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+  transform: translateY(-6px);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.12);
 }
 
+/* ✅ Uniform image size + centered crop */
 .event-image {
   width: 100%;
-  height: 180px;
-  object-fit: cover;
+  height: 150px;        /* ✅ all images same height */
+  object-fit: cover;    /* ✅ crop evenly */
+  object-position: center; /* ✅ center image focus */
+  display: block;
 }
 
+/* ✅ Details styling */
 .event-details {
-  padding: 1rem;
+  padding: 1.2rem;
   display: flex;
   flex-direction: column;
-  gap: 0.3rem;
+  gap: 0.4rem;
+  flex-grow: 1; /* ✅ Makes card content stretch uniformly */
 }
 
+/* ✅ Title */
 .event-title {
-  font-size: 1.2rem;
-  font-weight: bold;
-  margin-bottom: 0.3rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin-bottom: 0.4rem;
+  color: #222;
 }
 
+/* ✅ Consistent text style */
 .event-date,
 .event-time,
 .event-location,
 .event-price {
   font-size: 0.95rem;
   color: #555;
+  line-height: 1.4;
 }
 
+/* ✅ Make the entire card clickable */
 .event-card-link {
   text-decoration: none;
   color: inherit;
+  display: block;
+}
+
+.events-wrapper {
+  max-width: 1300px;       /* ✅ keeps the grid centered */
+  margin: 0 auto;          /* ✅ centers it on the page */
+  padding: 40px 20px;      /* ✅ adds spacing left & right */
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 30px;               /* ✅ nice spacing between cards */
 }
 
 .footer {
