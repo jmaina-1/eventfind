@@ -1,8 +1,13 @@
 {
   "redirects": [
     {
-      "source": "/",
+      "source": "/admin",
       "destination": "/admin",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "destination": "/",
       "permanent": true
     }
   ]
