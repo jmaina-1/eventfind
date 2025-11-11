@@ -83,7 +83,25 @@ export default function Navbar() {
             </button>
             {menuOpen && (
               <div className="profile-dropdown">
-                <Link to="/profile" className="dropdown-item">Profile</Link>
+                <button
+                  className="dropdown-item"
+                  onClick={async () => {
+                    // Fetch user role from Supabase
+                    const { data, error } = await supabase
+                      .from('users')
+                      .select('role')
+                      .eq('id', user.id)
+                      .single();
+                    if (data?.role === 'admin') {
+                      navigate('/admin');
+                    } else {
+                      navigate('/profile');
+                    }
+                    setMenuOpen(false);
+                  }}
+                >
+                  Profile
+                </button>
                 <button onClick={handleLogout} className="dropdown-item">Logout</button>
               </div>
             )}
