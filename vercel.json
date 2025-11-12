@@ -7,11 +7,6 @@
       ],
       "destination": "/admin",
       "permanent": true
-    },
-    {
-      "source": "/",
-      "destination": "/",
-      "permanent": true
     }
   ]
 }
