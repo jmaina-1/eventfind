@@ -87,7 +87,7 @@ export default function Navbar() {
                   className="dropdown-item"
                   onClick={async () => {
                     // Fetch user role from Supabase
-                    const { data, error } = await supabase
+                    const { data } = await supabase
                       .from('users')
                       .select('role')
                       .eq('id', user.id)
