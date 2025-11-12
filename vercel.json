@@ -1,7 +1,10 @@
 {
   "redirects": [
     {
-      "source": "/admin",
+      "source": "/",
+      "has": [
+        { "type": "host", "value": "admin.eventfind.me" }
+      ],
       "destination": "/admin",
       "permanent": true
     },
