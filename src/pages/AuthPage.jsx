@@ -60,59 +60,62 @@ const AuthPage = () => {
   };
 
   // Handle user login
-  const handleLogin = async (e) => {
-    e.preventDefault();
-    setAuthMessage('');
+const handleLogin = async (e) => {
+  e.preventDefault();
+  setAuthMessage('');
 
-    const { data, error } = await supabase.auth.signInWithPassword({
-      email,
-      password: loginPassword,
-    });
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email,
+    password: loginPassword,
+  });
 
-    if (error) {
-      setAuthMessage(`❌ ${error.message}`);
+  if (error) {
+    setAuthMessage(`❌ ${error.message}`);
+    return;
+  }
+
+  const user = data.user;
+  if (!user) return;
+
+  // Check if user profile exists
+  const { data: existingProfile } = await supabase
+    .from('users')
+    .select('*')
+    .eq('id', user.id)
+    .single();
+
+  let role = 'user';
+
+  if (!existingProfile) {
+    const fullNamePending = localStorage.getItem('pendingFullName');
+    const phonePending = localStorage.getItem('pendingPhone');
+
+    const { error: insertError } = await supabase.from('users').insert([{
+      id: user.id,
+      full_name: fullNamePending,
+      email: user.email,
+      phone: phonePending,
+      role: 'user',
+    }]);
+
+    if (insertError) {
+      setAuthMessage(`⚠️ Logged in, but failed to save profile: ${insertError.message}`);
       return;
     }
+  } else {
+    role = existingProfile.role || 'user';
+  }
 
-    const user = data.user;
-    if (!user) return;
+  // ✅ Updated redirect logic
+  if (role === 'admin') {
+    // Send Supabase access token via URL to admin subdomain
+    const token = data.session.access_token;
+    window.location.href = `https://admin.eventfind.me?token=${token}`;
+  } else {
+    navigate('/');
+  }
+};
 
-    // Check if user profile exists
-    const { data: existingProfile } = await supabase
-      .from('users')
-      .select('*')
-      .eq('id', user.id)
-      .single();
-
-    let role = 'user';
-
-    if (!existingProfile) {
-      const fullNamePending = localStorage.getItem('pendingFullName');
-      const phonePending = localStorage.getItem('pendingPhone');
-
-      const { error: insertError } = await supabase.from('users').insert([{
-        id: user.id,
-        full_name: fullNamePending,
-        email: user.email,
-        phone: phonePending,
-        role: 'user',
-      }]);
-
-      if (insertError) {
-        setAuthMessage(`⚠️ Logged in, but failed to save profile: ${insertError.message}`);
-        return;
-      }
-    } else {
-      role = existingProfile.role || 'user';
-    }
-
-    if (role === 'admin') {
-  window.location.href = "https://admin.eventfind.me";
-} else {
-  navigate('/');
-}
-
-  };
 
   // Check URL for email confirmation or existing session
   useEffect(() => {

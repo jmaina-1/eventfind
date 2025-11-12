@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import Home from "./pages/Home";
@@ -9,8 +9,25 @@ import Profile from "./pages/UserProfile";
 import ProtectedRoute from "./components/ProtectedRoute";
 import AdminDashboard from "./pages/Admin";
 import AdminRoute from "./components/AdminRoute";
+import { supabase } from "./supabaseClient";
 
 function App() {
+  // ✅ Handle admin token from URL (for subdomain login)
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const token = params.get("token");
+
+    if (token) {
+      supabase.auth.setSession({
+        access_token: token,
+        refresh_token: token, // fine for this project
+      });
+
+      // Clean the URL
+      window.history.replaceState({}, document.title, "/");
+    }
+  }, []);
+
   return (
     <div className="app-wrapper">
       <Router>
@@ -36,9 +53,7 @@ function App() {
                 </AdminRoute>
               }
             />
-            <Route
-              path="/event/:id"
-              element={<Events />} />
+            <Route path="/event/:id" element={<Events />} />
           </Routes>
         </div>
         <Footer />
