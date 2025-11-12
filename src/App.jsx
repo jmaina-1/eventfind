@@ -12,7 +12,10 @@ import AdminRoute from "./components/AdminRoute";
 import { supabase } from "./supabaseClient";
 
 function App() {
-  // ✅ Handle admin token from URL (for subdomain login)
+  // Detect admin subdomain
+  const isAdminSubdomain = window.location.hostname.startsWith("admin.");
+
+  // ✅ Handle admin token from URL
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const token = params.get("token");
@@ -23,8 +26,9 @@ function App() {
         refresh_token: token, // fine for this project
       });
 
-      // Clean the URL
-      window.history.replaceState({}, document.title, "/");
+      // Clean the URL to remove token
+      const currentPath = window.location.pathname; // keep /admin if present
+      window.history.replaceState({}, document.title, currentPath);
     }
   }, []);
 
@@ -34,17 +38,24 @@ function App() {
         <Navbar />
         <div className="main-content">
           <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/events" element={<Events />} />
-            <Route path="/login" element={<Login />} />
-            <Route
-              path="/profile"
-              element={
-                <ProtectedRoute>
-                  <Profile />
-                </ProtectedRoute>
-              }
-            />
+            {/* Home and user routes (main site) */}
+            {!isAdminSubdomain && (
+              <>
+                <Route path="/" element={<Home />} />
+                <Route path="/events" element={<Events />} />
+                <Route path="/login" element={<Login />} />
+                <Route
+                  path="/profile"
+                  element={
+                    <ProtectedRoute>
+                      <Profile />
+                    </ProtectedRoute>
+                  }
+                />
+              </>
+            )}
+
+            {/* Admin routes */}
             <Route
               path="/admin"
               element={
@@ -53,6 +64,8 @@ function App() {
                 </AdminRoute>
               }
             />
+
+            {/* Event detail route */}
             <Route path="/event/:id" element={<Events />} />
           </Routes>
         </div>
