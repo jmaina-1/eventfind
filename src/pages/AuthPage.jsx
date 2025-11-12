@@ -110,7 +110,7 @@ const handleLogin = async (e) => {
   if (role === 'admin') {
     // Send Supabase access token via URL to admin subdomain
     const token = data.session.access_token;
-    window.location.href = `https://admin.eventfind.me?token=${token}`;
+    window.location.href = `https://admin.eventfind.me/admin?token=${token}`;
   } else {
     navigate('/');
   }
