@@ -106,7 +106,12 @@ const AuthPage = () => {
       role = existingProfile.role || 'user';
     }
 
-    navigate(role === 'admin' ? '/admin' : '/');
+    if (role === 'admin') {
+  window.location.href = "https://admin.eventfind.me";
+} else {
+  navigate('/');
+}
+
   };
 
   // Check URL for email confirmation or existing session
