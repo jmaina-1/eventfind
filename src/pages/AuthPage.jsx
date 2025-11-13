@@ -45,9 +45,6 @@ const AuthPage = () => {
     const { error } = await supabase.auth.signUp({
   email,
   password: registerPassword,
-  options: {
-    emailRedirectTo: 'https://eventfind.me/login' // Redirect after email confirmation
-  },
 });
 
 
