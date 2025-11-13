@@ -12,10 +12,10 @@ import AdminRoute from "./components/AdminRoute";
 import { supabase } from "./supabaseClient";
 
 function App() {
-  // Detect admin subdomain
+  // ✅ Detect admin subdomain
   const isAdminSubdomain = window.location.hostname.startsWith("admin.");
 
-  // ✅ Handle admin token from URL
+  // ✅ Handle Supabase token passed via URL
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const token = params.get("token");
@@ -23,11 +23,11 @@ function App() {
     if (token) {
       supabase.auth.setSession({
         access_token: token,
-        refresh_token: token, // fine for this project
+        refresh_token: token, // ok for this project (short-term session)
       });
 
-      // Clean the URL to remove token
-      const currentPath = window.location.pathname; // keep /admin if present
+      // Clean the URL after setting the session
+      const currentPath = window.location.pathname;
       window.history.replaceState({}, document.title, currentPath);
     }
   }, []);
@@ -35,10 +35,12 @@ function App() {
   return (
     <div className="app-wrapper">
       <Router>
-        <Navbar />
+        {/* Show Navbar and Footer only on main site */}
+        {!isAdminSubdomain && <Navbar />}
+
         <div className="main-content">
           <Routes>
-            {/* Home and user routes (main site) */}
+            {/* 🌐 Main site routes */}
             {!isAdminSubdomain && (
               <>
                 <Route path="/" element={<Home />} />
@@ -52,24 +54,25 @@ function App() {
                     </ProtectedRoute>
                   }
                 />
+                <Route path="/event/:id" element={<Events />} />
               </>
             )}
 
-            {/* Admin routes */}
-            <Route
-              path="/admin"
-              element={
-                <AdminRoute requiredRole="admin">
-                  <AdminDashboard />
-                </AdminRoute>
-              }
-            />
-
-            {/* Event detail route */}
-            <Route path="/event/:id" element={<Events />} />
+            {/* 🧑‍💼 Admin routes (only active on admin subdomain) */}
+            {isAdminSubdomain && (
+              <Route
+                path="/admin"
+                element={
+                  <AdminRoute requiredRole="admin">
+                    <AdminDashboard />
+                  </AdminRoute>
+                }
+              />
+            )}
           </Routes>
         </div>
-        <Footer />
+
+        {!isAdminSubdomain && <Footer />}
       </Router>
     </div>
   );
