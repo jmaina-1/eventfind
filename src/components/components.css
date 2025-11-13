@@ -90,99 +90,165 @@ html {
 
 
 /*EventGrid*/
+/* Wrapper for the whole grid */
+.event-grid-wrapper {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
+  font-family: 'Inter', sans-serif;
+  color: #333;
+}
+
+/* Filters section */
+.event-filters {
+  margin-bottom: 25px;
+}
+
+.event-filters-inner {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.filter-block {
+  display: flex;
+  flex-direction: column;
+}
+
+.filter-block label {
+  margin-bottom: 5px;
+  font-weight: 600;
+}
+
+.filter-block select {
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  font-size: 14px;
+  transition: all 0.3s ease;
+}
+
+.filter-block select:hover {
+  border-color: #6c63ff;
+}
+
+/* Grid layout */
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 2rem;
-  text-align: left;
-  justify-content: center;
-}
-.events-section {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: 25px;
-  padding: 40px;       /* ✅ adds space around the cards */
+}
+
+/* Card link wrapper */
+.event-card-link {
+  text-decoration: none;
+  color: inherit;
 }
 
 /* Individual card */
-/* ✅ Page spacing so cards don’t touch the edge */
-.events-container {
-  max-width: 1300px;
-  margin: 0 auto;
-  padding: 40px 20px;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 25px;
-}
-
-/* ✅ Card container */
 .eventcard {
   background: #fff;
   border-radius: 16px;
   overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  height: 100%; /* ✅ All cards match in height */
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
   transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
 .eventcard:hover {
-  transform: translateY(-6px);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.12);
+  transform: translateY(-5px) scale(1.02);
+  box-shadow: 0 12px 25px rgba(0, 0, 0, 0.15);
 }
 
-/* ✅ Uniform image size + centered crop */
+/* Event image */
 .event-image {
   width: 100%;
-  height: 150px;        /* ✅ all images same height */
-  object-fit: cover;    /* ✅ crop evenly */
-  object-position: center; /* ✅ center image focus */
-  display: block;
+  height: 180px;
+  object-fit: cover;
+  transition: transform 0.3s ease;
 }
 
-/* ✅ Details styling */
+.eventcard:hover .event-image {
+  transform: scale(1.05);
+}
+
+/* Event details */
 .event-details {
-  padding: 1.2rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-  flex-grow: 1; /* ✅ Makes card content stretch uniformly */
+  padding: 15px 20px;
 }
 
-/* ✅ Title */
 .event-title {
-  font-size: 1.25rem;
+  font-size: 18px;
   font-weight: 700;
-  margin-bottom: 0.4rem;
+  margin-bottom: 5px;
   color: #222;
 }
 
-/* ✅ Consistent text style */
+/* Keep date, time, location in normal flow inside the overlay */
 .event-date,
 .event-time,
-.event-location,
+.event-location {
+  font-size: 14px;
+  color: #ddd;
+  margin-bottom: 4px;
+  /* No position absolute */
+}
+
+/* Price badge stays absolute in the card */
 .event-price {
-  font-size: 0.95rem;
+  position: absolute;
+  bottom: 20px;  /* place near the bottom */
+  right: 12px;
+  background: #6c63ff;
+  color: #fff;
+  padding: 6px 12px;
+  font-weight: 600;
+  border-radius: 12px;
+  font-size: 14px;
+  z-index: 2;
+  transition: background 0.3s ease;
+}
+
+.eventcard:hover .event-price {
+  background: #5548c8;
+}
+
+
+/* Event details */
+.event-details {
+  padding: 15px 20px;
+  background: #fff;
+}
+
+.event-title {
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 5px;
+  color: #222;
+}
+
+.event-date,
+.event-time,
+.event-location {
+  font-size: 14px;
+  margin: 2px 0;
   color: #555;
-  line-height: 1.4;
+  transition: color 0.3s ease;
 }
 
-/* ✅ Make the entire card clickable */
-.event-card-link {
-  text-decoration: none;
-  color: inherit;
-  display: block;
+.eventcard:hover .event-date,
+.eventcard:hover .event-time,
+.eventcard:hover .event-location {
+  color: #f5f5f5;
 }
 
-.events-wrapper {
-  max-width: 1300px;       /* ✅ keeps the grid centered */
-  margin: 0 auto;          /* ✅ centers it on the page */
-  padding: 40px 20px;      /* ✅ adds spacing left & right */
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-  gap: 30px;               /* ✅ nice spacing between cards */
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .event-filters-inner {
+    flex-direction: column;
+  }
 }
+
 
 .footer {
   background-color: #111;
@@ -424,4 +490,90 @@ html {
 
 .filter-block.search input {
   width: 100%;
+}
+
+.loader {
+  border: 5px solid #f3f3f3; /* Light grey */
+  border-top: 5px solid #6c63ff; /* Purple */
+  border-radius: 50%;
+  width: 50px;
+  height: 50px;
+  animation: spin 1s linear infinite;
+  margin: 50px auto; /* Center it */
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+/* Full-screen overlay */
+.full-screen-loader {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: #ffffff; /* Solid white background */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 99999; /* stays above navbar and footer */
+  overflow: hidden;
+}
+
+
+
+/* Loader card with gradient shimmer */
+.loader-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 15px;
+  padding: 30px 40px;
+  border-radius: 16px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+  background: linear-gradient(270deg, #6c63ff, #b18cff, #6c63ff);
+  background-size: 600% 600%;
+  animation: shimmer 2s ease infinite;
+}
+
+/* Gradient animation */
+@keyframes shimmer {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* Loader dots */
+.loader-dot {
+  width: 14px;
+  height: 14px;
+  background: #fff;
+  border-radius: 50%;
+  margin: 0 5px;
+  display: inline-block;
+  animation: bounce 0.6s infinite alternate;
+}
+
+/* Bouncing dots delay */
+.loader-dot:nth-child(2) {
+  animation-delay: 0.2s;
+}
+.loader-dot:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes bounce {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(-12px); }
+}
+
+/* Loader text */
+.loader-text {
+  margin-top: 10px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #fff;
+  text-align: center;
+  font-family: 'Inter', sans-serif;
 }

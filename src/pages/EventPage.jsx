@@ -12,8 +12,29 @@ export default function EventPage() {
   const [ setPaymentStarted] = useState(false); // fixed
   const [hasBooked, setHasBooked] = useState(false);
   const [ticket, setTicket] = useState(null);
-
+const [loading, setLoading] = useState(true);
   const invoiceId = `INV-${crypto.randomUUID()}`;
+
+ const [isAdmin, setIsAdmin] = useState(false);
+
+// Fetch role
+useEffect(() => {
+  const fetchUser = async () => {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (user) {
+      setCurrentUser(user);
+
+      const { data: profile } = await supabase
+        .from('users')
+        .select('role')
+        .eq('id', user.id)
+        .single();
+
+      if (profile?.role === 'admin') setIsAdmin(true);
+    }
+  };
+  fetchUser();
+}, []);
 
   // Fetch current user
   useEffect(() => {
@@ -26,18 +47,21 @@ export default function EventPage() {
   }, []);
 
   // Fetch event details
-  useEffect(() => {
-    const fetchEvent = async () => {
-      const { data, error } = await supabase
-        .from("events")
-        .select("*")
-        .eq("id", id)
-        .single();
-      if (error) console.error("Error fetching event:", error.message);
-      else setEvent(data);
-    };
-    fetchEvent();
-  }, [id]);
+useEffect(() => {
+  const fetchEvent = async () => {
+    setLoading(true);
+    const { data, error } = await supabase
+      .from("events")
+      .select("*")
+      .eq("id", id)
+      .single();
+    if (error) console.error("Error fetching event:", error.message);
+    else setEvent(data);
+    setLoading(false);
+  };
+  fetchEvent();
+}, [id]);
+
 
   // Check if the user already booked
   useEffect(() => {
@@ -154,7 +178,18 @@ export default function EventPage() {
     doc.save(`${event.tittle}-ticket.pdf`);
   };
 
-  if (!event) return <p className="loading-text">Loading event details...</p>;
+if (loading)
+  return (
+    <div className="full-screen-loader">
+      <div className="loader-card">
+        <div className="loader-dot"></div>
+        <div className="loader-dot"></div>
+        <div className="loader-dot"></div>
+        <p className="loader-text">Loading Event...</p>
+      </div>
+    </div>
+  );
+
 
   return (
     <div className="event-page-container">
@@ -176,27 +211,38 @@ export default function EventPage() {
         <p className="event-page-description">{event.description}</p>
 
         {hasBooked ? (
-          <div className="ticket-info-box">
-            <p className="booked-message">✅ You’ve already booked this event.</p>
-            <p><strong>Invoice ID:</strong> {ticket?.invoice_id}</p>
-            <p><strong>Status:</strong> {ticket?.status || "Paid"}</p>
-            <button onClick={handleDownloadTicket} className="btn download-btn">🎟️ Download Ticket</button>
-          </div>
-        ) : (
-          <button
-            className="intaSendPayButton pay-button"
-            data-public-key="ISPubKey_test_a4d1a389-e6fc-411c-bf16-f4df56d23d6b"
-            data-hosted-payment="true"
-            data-amount={event.price}
-            data-currency="KES"
-            data-email={currentUser?.email || "demo@example.com"}
-            onClick={() => setPaymentStarted(true)}
-          >
-            Book This Event
-          </button>
-        )}
+  <div className="ticket-info-box">
+    <p className="booked-message">✅ You’ve already booked this event.</p>
+    <p><strong>Invoice ID:</strong> {ticket?.invoice_id}</p>
+    <p><strong>Status:</strong> {ticket?.status || "Paid"}</p>
+    <button onClick={handleDownloadTicket} className="btn download-btn">
+      🎟️ Download Ticket
+    </button>
+  </div>
+) : (
+  <button
+    className="intaSendPayButton pay-button"
+    data-public-key="ISPubKey_test_a4d1a389-e6fc-411c-bf16-f4df56d23d6b"
+    data-hosted-payment="true"
+    data-amount={event.price}
+    data-currency="KES"
+    data-email={currentUser?.email || "demo@example.com"}
+    onClick={async () => {
+      if (isAdmin) {
+        // Admin bypasses payment and books instantly
+        await handleTicketSave(`ADMIN-${invoiceId}`);
+      } else {
+        setPaymentStarted(true); // normal users trigger IntaSend
+      }
+    }}
+  >
+    Book This Event
+  </button>
+)}
 
-        <Link to="/" className="back-link">← Back to All Events</Link>
+<Link to="/" className="back-link">
+  ← Back to All Events
+</Link>
       </div>
     </div>
   );

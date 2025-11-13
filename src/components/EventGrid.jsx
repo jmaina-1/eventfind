@@ -10,26 +10,31 @@ export default function EventGrid() {
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [sortBy, setSortBy] = useState("latest");
   const [searchQuery] = useState("");
+  const [loading, setLoading] = useState(true); // initially true
+
 
   useEffect(() => {
-    const fetchEvents = async () => {
-      const { data, error } = await supabase
-        .from("events")
-        .select("id, tittle, description, location, image_url, price, time, category, date");
+  const fetchEvents = async () => {
+    setLoading(true); // start loading
+    const { data, error } = await supabase
+      .from("events")
+      .select("id, tittle, description, location, image_url, price, time, category, date");
 
-      if (error) {
-        console.error("Error fetching events:", error.message);
-      } else {
-        setEvents(data);
-        setFilteredEvents(data);
+    if (error) {
+      console.error("Error fetching events:", error.message);
+    } else {
+      setEvents(data);
+      setFilteredEvents(data);
 
-        const uniqueCategories = [...new Set(data.map((event) => event.category))];
-        setCategories(uniqueCategories);
-      }
-    };
+      const uniqueCategories = [...new Set(data.map((event) => event.category))];
+      setCategories(uniqueCategories);
+    }
+    setLoading(false); // finished loading
+  };
 
-    fetchEvents();
-  }, []);
+  fetchEvents();
+}, []);
+
 
   // Filter, sort, and search
   useEffect(() => {
@@ -87,30 +92,34 @@ export default function EventGrid() {
 
 
       <div className="grid">
-        {filteredEvents.length > 0 ? (
-          filteredEvents.map((item) => (
-            <Link to={`/event/${item.id}`} key={item.id} className="event-card-link">
-             <div className="events-wrapper"> <div className="eventcard">
-                <img
-                  src={item.image_url || "https://via.placeholder.com/300x200"}
-                  alt={item.tittle}
-                  className="event-image"
-                />
-                <div className="event-details">
-                  <h3 className="event-title">{item.tittle}</h3>
-                  <p className="event-date">{item.date}</p>
-                  <p className="event-time">{item.time}</p>
-                  <p className="event-location">{item.location}</p>
-                  <p className="event-price">Ksh.{item.price}</p>
-                </div>
-              </div>
-              </div>
-            </Link>
-          ))
-        ) : (
-          <p>No events found.</p>
-        )}
-      </div>
+  {loading ? (
+    <div className="loader"></div>
+  ) : filteredEvents.length > 0 ? (
+    filteredEvents.map((item) => (
+      <Link to={`/event/${item.id}`} key={item.id} className="event-card-link">
+        <div className="events-wrapper">
+          <div className="eventcard">
+            <img
+              src={item.image_url || "https://via.placeholder.com/300x200"}
+              alt={item.tittle}
+              className="event-image"
+            />
+            <div className="event-details">
+              <h3 className="event-title">{item.tittle}</h3>
+              <p className="event-date">{item.date}</p>
+              <p className="event-time">{item.time}</p>
+              <p className="event-location">{item.location}</p>
+              <p className="event-price">Ksh.{item.price}</p>
+            </div>
+          </div>
+        </div>
+      </Link>
+    ))
+  ) : (
+    <p>No events found.</p>
+  )}
+</div>
+
     </div>
   );
 }
