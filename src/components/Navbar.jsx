@@ -82,11 +82,7 @@ export default function Navbar() {
               Home
             </Link>
           </li>
-          <li>
-            <Link to="/events" style={{ textDecoration: 'none', color: 'inherit' }}>
-              Events
-            </Link>
-          </li>
+         
 
           {/* ✅ Show Admin Dashboard link only for admins */}
           {userRole === 'admin' && (

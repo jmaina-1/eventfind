@@ -43,9 +43,13 @@ const AuthPage = () => {
     localStorage.setItem('pendingEmail', email);
 
     const { error } = await supabase.auth.signUp({
-      email,
-      password: registerPassword,
-    });
+  email,
+  password: registerPassword,
+  options: {
+    emailRedirectTo: 'https://eventfind.me/login' // Redirect after email confirmation
+  },
+});
+
 
     if (error) {
       setAuthMessage(`❌ ${error.message}`);
