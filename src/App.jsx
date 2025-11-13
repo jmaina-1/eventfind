@@ -36,7 +36,7 @@ function App() {
     <div className="app-wrapper">
       <Router>
         {/* Show Navbar and Footer only on main site */}
-        {!isAdminSubdomain && <Navbar />}
+        
 
         <div className="main-content">
           <Routes>
