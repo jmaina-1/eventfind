@@ -12,8 +12,6 @@ import AdminRoute from "./components/AdminRoute";
 import { supabase } from "./supabaseClient";
 
 function App() {
-  // ✅ Detect admin subdomain
-  const isAdminSubdomain = window.location.hostname.startsWith("admin.");
 
   // ✅ Handle Supabase token passed via URL
   useEffect(() => {
@@ -23,7 +21,7 @@ function App() {
     if (token) {
       supabase.auth.setSession({
         access_token: token,
-        refresh_token: token, // ok for this project (short-term session)
+        refresh_token: token, // short-term session
       });
 
       // Clean the URL after setting the session
@@ -35,44 +33,40 @@ function App() {
   return (
     <div className="app-wrapper">
       <Router>
-        {/* Show Navbar and Footer only on main site */}
-        
+        {/* ✅ Always show Navbar and Footer */}
+        <Navbar />
 
         <div className="main-content">
           <Routes>
-            {/* 🌐 Main site routes */}
-            {!isAdminSubdomain && (
-              <>
-                <Route path="/" element={<Home />} />
-                <Route path="/events" element={<Events />} />
-                <Route path="/login" element={<Login />} />
-                <Route
-                  path="/profile"
-                  element={
-                    <ProtectedRoute>
-                      <Profile />
-                    </ProtectedRoute>
-                  }
-                />
-                <Route path="/event/:id" element={<Events />} />
-              </>
-            )}
+            {/* 🌍 All public routes (accessible on both domains) */}
+            <Route path="/" element={<Home />} />
+            <Route path="/events" element={<Events />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/event/:id" element={<Events />} />
 
-            {/* 🧑‍💼 Admin routes (only active on admin subdomain) */}
-            {isAdminSubdomain && (
-              <Route
-                path="/admin"
-                element={
-                  <AdminRoute requiredRole="admin">
-                    <AdminDashboard />
-                  </AdminRoute>
-                }
-              />
-            )}
+            {/* 👤 Protected user route */}
+            <Route
+              path="/profile"
+              element={
+                <ProtectedRoute>
+                  <Profile />
+                </ProtectedRoute>
+              }
+            />
+
+            {/* 🧑‍💼 Admin dashboard (admin-only) */}
+            <Route
+              path="/admin"
+              element={
+                <AdminRoute requiredRole="admin">
+                  <AdminDashboard />
+                </AdminRoute>
+              }
+            />
           </Routes>
         </div>
 
-        {!isAdminSubdomain && <Footer />}
+        <Footer />
       </Router>
     </div>
   );

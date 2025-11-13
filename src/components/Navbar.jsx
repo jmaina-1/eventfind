@@ -7,9 +7,13 @@ export default function Navbar() {
   const [user, setUser] = useState(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [userFullName, setUserFullName] = useState('');
+  const [userRole, setUserRole] = useState('');
   const navigate = useNavigate();
   const dropdownRef = useRef(null);
 
+  const isAdminSubdomain = window.location.hostname.startsWith('admin.');
+
+  // 🔹 Load user on mount
   useEffect(() => {
     const getUser = async () => {
       const { data: { user } } = await supabase.auth.getUser();
@@ -24,6 +28,7 @@ export default function Navbar() {
     return () => listener?.subscription.unsubscribe();
   }, []);
 
+  // 🔹 Close dropdown when clicking outside
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
@@ -34,20 +39,26 @@ export default function Navbar() {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
+  // 🔹 Fetch full name & role
   useEffect(() => {
-    const fetchFullName = async () => {
+    const fetchUserDetails = async () => {
       if (user) {
         const { data } = await supabase
           .from('users')
-          .select('full_name')
+          .select('full_name, role')
           .eq('id', user.id)
           .single();
-        if (data?.full_name) setUserFullName(data.full_name);
+
+        if (data) {
+          setUserFullName(data.full_name || '');
+          setUserRole(data.role || 'user');
+        }
       } else {
         setUserFullName('');
+        setUserRole('');
       }
     };
-    fetchFullName();
+    fetchUserDetails();
   }, [user]);
 
   const handleLogout = async () => {
@@ -66,7 +77,37 @@ export default function Navbar() {
         </div>
 
         <ul className="nav-menu">
-          <li><Link to="/" style={{ textDecoration: 'none', color: 'inherit' }}>Home</Link></li>
+          <li>
+            <Link to="/" style={{ textDecoration: 'none', color: 'inherit' }}>
+              Home
+            </Link>
+          </li>
+          <li>
+            <Link to="/events" style={{ textDecoration: 'none', color: 'inherit' }}>
+              Events
+            </Link>
+          </li>
+
+          {/* ✅ Show Admin Dashboard link only for admins */}
+          {userRole === 'admin' && (
+            <li>
+              {isAdminSubdomain ? (
+                <Link
+                  to="/admin"
+                  style={{ textDecoration: 'none', color: 'inherit' }}
+                >
+                  Dashboard
+                </Link>
+              ) : (
+                <a
+                  href="https://admin.eventfind.me/admin"
+                  style={{ textDecoration: 'none', color: 'inherit' }}
+                >
+                  Dashboard
+                </a>
+              )}
+            </li>
+          )}
         </ul>
 
         {!user ? (
@@ -81,19 +122,18 @@ export default function Navbar() {
             >
               {(userFullName?.charAt(0) || 'U').toUpperCase()}
             </button>
+
             {menuOpen && (
               <div className="profile-dropdown">
                 <button
                   className="dropdown-item"
-                  onClick={async () => {
-                    // Fetch user role from Supabase
-                    const { data } = await supabase
-                      .from('users')
-                      .select('role')
-                      .eq('id', user.id)
-                      .single();
-                    if (data?.role === 'admin') {
-                      navigate('/admin');
+                  onClick={() => {
+                    if (userRole === 'admin') {
+                      if (isAdminSubdomain) {
+                        navigate('/admin');
+                      } else {
+                        window.location.href = 'https://admin.eventfind.me/admin';
+                      }
                     } else {
                       navigate('/profile');
                     }
@@ -102,7 +142,10 @@ export default function Navbar() {
                 >
                   Profile
                 </button>
-                <button onClick={handleLogout} className="dropdown-item">Logout</button>
+
+                <button onClick={handleLogout} className="dropdown-item">
+                  Logout
+                </button>
               </div>
             )}
           </div>
